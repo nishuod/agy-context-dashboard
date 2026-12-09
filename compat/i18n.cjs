@@ -10120,8 +10120,9 @@ module.exports = function createDashboardI18n(initialLanguage) {
     caption.style.cssText='min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap';caption.dataset.languageLabel='';
     arrow.textContent='⌄';arrow.setAttribute('aria-hidden','true');arrow.style.cssText='flex:none;font-size:15px;line-height:1';
     label.replaceChildren(caption,arrow);
+    if(label!==button)label.style.cssText+=';display:inline-flex;align-items:center;justify-content:space-between;gap:12px;min-width:0;max-width:100%';
     button.dataset.languagePicker='';
-    button.style.cssText+=';display:inline-flex;align-items:center;justify-content:space-between;gap:12px;width:auto;max-width:210px;min-width:0;min-height:32px;padding:5px 12px;box-sizing:border-box;border:1px solid var(--pulse-border);border-radius:999px;background:var(--pulse-hover);color:var(--pulse-foreground);font:inherit;font-size:12px;line-height:20px;white-space:nowrap;cursor:pointer';
+    button.style.cssText+=';display:inline-flex;align-items:center;justify-content:space-between;gap:12px;flex:0 0 auto;width:auto;max-width:min(210px,100%);min-width:0;min-height:32px;padding:5px 12px;box-sizing:border-box;border:1px solid var(--pulse-border);border-radius:999px;background:var(--pulse-hover);color:var(--pulse-foreground);font:inherit;font-size:12px;line-height:20px;white-space:nowrap;cursor:pointer';
     const options=languages.map(({code,name})=>{
       const item=doc.createElement('button'),text=doc.createElement('span'),check=doc.createElement('span');
       item.type='button';item.lang=code;item.dataset.language=code;item.setAttribute('role','menuitemradio');item.tabIndex=-1;
