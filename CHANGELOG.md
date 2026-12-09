@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- **Beta-only experiment cleanup ([#275](https://github.com/wycocoyu/agy-context-dashboard/issues/275))**: Removed the quota-exhaustion forecast, Handoff to New Session (Beta), and bundled `agy-handoff` skill from stable `dev`/`main` surfaces. The deprecated `quotaForecast`, `handoff`, and `handoffSkill` preference keys are rejected on writes; stale values in existing preference files are ignored and dropped on the next successful write. Reset countdowns, Left/Used quota mode, and the in-track cycle pace marker remain unchanged.
+
 ## 1.0.28 — 2026-12-09
 
 - **Includes the unpublished `v1.0.27` tag**: that tag did not produce a public release because the Windows verification job failed while running `tests/test_doctor.py`, the suite for the read-only health diagnostics CLI from [#215](https://github.com/wycocoyu/agy-context-dashboard/pull/215). The diagnostics feature is deferred to a follow-up release, so this release ships everything else that was queued for 1.0.27.
