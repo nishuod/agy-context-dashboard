@@ -5,7 +5,10 @@ into `compat/doctor.py`, the same style as `tests/test_sidecar_runtime.py:53-79`
 here touches the real user profile, and the read-only cases assert that explicitly.
 """
 import contextlib
-import fcntl
+try:
+    import fcntl
+except ImportError:  # Windows has no fcntl; compat/doctor.py probes the lock with msvcrt there.
+    fcntl = None
 import hashlib
 import importlib.util
 import io
@@ -345,6 +348,7 @@ class DoctorContractTests(Fixture):
 
 
 class DoctorExitCodeTests(Fixture):
+    @unittest.skipUnless(fcntl is not None, 'this platform has no fcntl file locks')
     def test_warn_does_not_change_exit_code_but_strict_does(self):
         _write(self.map_['lock'], '')
         holder = open(self.map_['lock'], 'r+b')
@@ -449,6 +453,7 @@ class DoctorReadOnlyTests(Fixture):
         self.assertTrue(self.map_['lock'].exists())
         self.assertTrue(self.map_['lock'].read_text() == 'locked')
 
+    @unittest.skipUnless(fcntl is not None, 'this platform has no fcntl file locks')
     def test_lock_and_backups_survive_a_conflicting_lock(self):
         _write(self.map_['lock'], '')
         holder = os.open(str(self.map_['lock']), os.O_RDWR)
@@ -660,6 +665,7 @@ class DoctorSidecarScenarioTests(Fixture):
 
 
 class DoctorFileSystemScenarioTests(Fixture):
+    @unittest.skipIf(os.name == 'nt', 'chmod does not make a directory unwritable on Windows')
     def test_unwritable_data_directory_fails(self):
         target = self.map_['data']
         os.chmod(target, 0o500)
@@ -753,6 +759,12 @@ class DoctorUpdateAndCliScenarioTests(Fixture):
         self.assertEqual(rows['cli.runtime']['status'], 'fail')
 
     def test_linked_cli_directory_fails(self):
+        probe = self.root / 'symlink-probe-target'
+        probe.mkdir(exist_ok=True)
+        try:
+            (self.root / 'symlink-probe-link').symlink_to(probe, target_is_directory=True)
+        except OSError:
+            self.skipTest('this environment does not allow directory symlinks')
         def link(map_):
             real = self.root / 'cli-real'
             _write(real / 'cli' / 'statusline.mjs', '// adapter\n')
