@@ -501,19 +501,6 @@ def _install_locked(panel_only=False, legacy_loader=False, with_cli=False, node=
                             ignore=shutil.ignore_patterns('__pycache__', '*.pyc', '*.log', '.data', 'node_modules', 'data', 'history-v1', 'sdk'))
         else:
             shutil.copy2(source, target)
-    prefs_file = SETTINGS.parent / 'preferences.json'
-    handoff_skill_enabled = json_read(prefs_file).get('handoffSkill') is True
-    skill_dir = PLUGIN / 'skills' / 'agy-handoff'
-    active_skill = skill_dir / 'SKILL.md'
-    disabled_skill = skill_dir / 'SKILL.md.disabled'
-    if skill_dir.is_dir():
-        if handoff_skill_enabled:
-            if disabled_skill.exists():
-                disabled_skill.unlink(missing_ok=True)
-        elif active_skill.is_file():
-            if disabled_skill.exists():
-                disabled_skill.unlink(missing_ok=True)
-            active_skill.replace(disabled_skill)
     source_sidecar = SOURCE / 'sidecars' / 'panel' / 'sidecar.json'
     sidecar_result = {'patched': False, 'warning': None}
     if installed_sidecar.is_file() and (not source_sidecar.exists() or source_sidecar.resolve() != installed_sidecar.resolve()):

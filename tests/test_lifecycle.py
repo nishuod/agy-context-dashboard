@@ -429,19 +429,6 @@ class LifecycleTests(unittest.TestCase):
                 fn()
         self.assertEqual((late_checkout / 'local-edit.txt').read_text(encoding='utf-8'), 'preserve deep edit')
 
-    def test_install_disables_bundled_handoff_skill_by_default_and_respects_opt_in(self):
-        manager.install(panel_only=True)
-        skill_dir = self.plugin / 'skills' / 'agy-handoff'
-        self.assertFalse((skill_dir / 'SKILL.md').exists())
-        self.assertTrue((skill_dir / 'SKILL.md.disabled').is_file())
-
-        prefs = self.settings.parent / 'preferences.json'
-        prefs.parent.mkdir(parents=True, exist_ok=True)
-        prefs.write_text(json.dumps({'handoffSkill': True}), encoding='utf-8')
-        manager.install(panel_only=True)
-        self.assertTrue((skill_dir / 'SKILL.md').is_file())
-        self.assertFalse((skill_dir / 'SKILL.md.disabled').exists())
-
     def test_install_ships_help_skill_enabled_with_references(self):
         manager.install(panel_only=True)
         skill_dir = self.plugin / 'skills' / 'agy-dashboard-help'

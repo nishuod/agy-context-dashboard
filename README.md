@@ -32,7 +32,7 @@ Keep a minimal pill strip beside the input. Hover for full details, or open the 
 </div>
 
 > [!NOTE]
-> **Project Scope**: Focused exclusively on Antigravity (`agy`) context management—quota tracking, context composition, and `compact` / `Handoff` workflows—through policy-compliant Context Harness engineering without patching `app.asar`, rather than cosmetic skinning.
+> **Project Scope**: Focused exclusively on Antigravity (`agy`) context management—quota tracking, context composition, and `compact` workflows—through policy-compliant Context Harness engineering without patching `app.asar`, rather than cosmetic skinning.
 
 > [!TIP]
 > **3-Language UI + 1-Click Host UI Chinese**: Supports `English / 简体中文 / 繁體中文`. Click `汉` in the panel header to translate the Antigravity Desktop UI live without patching `app.asar` (turning it off restores exact English). See [CHANGELOG.md](CHANGELOG.md) for all releases.
@@ -75,7 +75,7 @@ Keep a minimal pill strip beside the input. Hover for full details, or open the 
 
 - **Token usage & cache**: Compact total tokens and an explicit **Cache hit rate** pill, with hover breakdowns for uncached input, cache reads, output, and cache writes plus per-request logs.
 - **Real account quotas**: Reads actual account APIs for `Gemini`, `Argon` weekly, and shared `3p Claude` pools with reset timers and read-only multi-account snapshots.
-- **Context drilldown & Handoff**: 8-category host context breakdown (`Bar` / `List` / `Map` 100-cell grid), dual `20K` customization budgets, and an 80% waterline **Handoff (Beta)** trigger that launches a fresh session via native RPC.
+- **Context drilldown**: 8-category host context breakdown (`Bar` / `List` / `Map` 100-cell grid) and dual `20K` customization budgets.
 - **Subagents & Live Running Sessions**: Separate and rolled-up subagent/Swarm totals plus an auto-hiding Live Running Sessions chip with active steps and waiting blockers.
 - **Adaptive & unobtrusive**: Flexible `inline / footer / topbar` placement with borderless pill style, 4-icon narrow fallback, persistent 3-language UI, and live theme adaptation.
 - **Opt-in manual account switcher (Experimental)**: Disabled by default; when explicitly enabled, switches personal/work accounts locally via the OS keychain + `AES-256-GCM` encrypted vault with zero auto-rotation and zero outbound Google requests.
@@ -254,7 +254,7 @@ Source code is licensed under [MIT](LICENSE); Antigravity binaries, SDKs, and ba
 </div>
 
 > [!NOTE]
-> **项目定位**：专注 Antigravity（`agy`）的上下文管理，核心围绕额度监控、上下文构成与 `compact` / `Handoff` 工作流，坚持不篡改宿主 `app.asar` 的合规 Context Harness 工程化优化，不把精力放在纯外观换肤上。
+> **项目定位**：专注 Antigravity（`agy`）的上下文管理，核心围绕额度监控、上下文构成与 `compact` 工作流，坚持不篡改宿主 `app.asar` 的合规 Context Harness 工程化优化，不把精力放在纯外观换肤上。
 
 > [!TIP]
 > **十二语言界面 + 一键宿主汉化**：语言下拉框支持 `English / 简体中文 / 繁體中文 / Français / 日本語 / 한국어 / Deutsch / Español / Русский / Tiếng Việt / Português (Brasil) / Türkçe`；侧栏顶部 `汉` 按钮可无侵入实时汉化 Antigravity 桌面宿主，不改 `app.asar`，关闭即还原。完整更新日志见 [CHANGELOG.md](CHANGELOG.md)。
@@ -297,7 +297,7 @@ Source code is licensed under [MIT](LICENSE); Antigravity binaries, SDKs, and ba
 
 - **用量与缓存**：紧凑显示总 Token 与**缓存命中率**胶囊，悬停查看未缓存输入、缓存读取、输出与写入明细，支持按请求级日志排查。
 - **真实账户额度**：直接读取账户接口展示 `Gemini`、`Argon` 周额度与 `3p Claude` 独立余额、倒计时及多账号只读快照，不靠字数猜测。
-- **上下文洞察与 Handoff**：支持宿主 8 分类构成钻取（`Bar` / `List` / `Map` 百格点阵）、双 `20K` 配置预算监控，以及 80% 水位 `Handoff (Beta)` 原生 RPC 一键交接新会话。
+- **上下文洞察**：支持宿主 8 分类构成钻取（`Bar` / `List` / `Map` 百格点阵）与双 `20K` 配置预算监控。
 - **多代理与全局运行态**：支持子代理 / Swarm 独立与汇总统计、自动隐显的全局运行中会话（Live Running Sessions）气泡与阻塞提示。
 - **高适配与低打扰**：支持 `inline / footer / topbar` 三位置与无边框胶囊条，窄窗自动缩为四图标，三语界面与主题配色跨重启保留。
 - **可选账号手动切换（实验功能版）**：默认关闭（Opt-in），主动开启后支持本机个人/工作账号通过系统钥匙串 + `AES-256-GCM` 加密保险库手动切换，零自动轮询、零对 Google 额外发网。
