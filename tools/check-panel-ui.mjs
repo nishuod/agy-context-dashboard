@@ -187,7 +187,7 @@ try{
    return {left:rect.left,right:rect.right,top:rect.top,bottom:rect.bottom,parts};
   });
   for(const part of header.parts){assert.ok(part.width>0,`${width}px header ${part.name} is not squeezed away`);assert.ok(part.left>=header.left&&part.right<=header.right,`${width}px header ${part.name} stays inside`);assert.ok(part.top>=header.top&&part.bottom<=header.bottom);}
-  for(let i=1;i<header.parts.length;i++)assert.ok(header.parts[i-1].right<=header.parts[i].left+.5,`${width}px header controls must not overlap`);
+  for(let i=0;i<header.parts.length;i++)for(let j=i+1;j<header.parts.length;j++){const a=header.parts[i],b=header.parts[j];assert.ok(a.right<=b.left+.5||b.right<=a.left+.5||a.bottom<=b.top+.5||b.bottom<=a.top+.5,`${width}px header controls must not overlap`);}
   assert.equal(await page.locator('#panel-version').isVisible(),width===440,'Badge gives its space back to controls in narrow panels');
   assert.equal(await page.locator('#panel-name').getAttribute('title'),'Antigravity Dashboard v'+releaseVersion,'Hidden badge remains discoverable through the title');
    for(const name of ['speed','cache','quota','context']){await page.locator(`[data-card=${name}]`).click();await assertPanelWidth(page);assert.equal(await page.locator(`#${name}-card`).evaluate(e=>e.scrollWidth<=e.clientWidth+1),true,`${width}px ${name}-card fits without horizontal overflow`);}
