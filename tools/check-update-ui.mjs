@@ -17,13 +17,13 @@ await writeFile(join(repo,'.data/update-ui/updater-fixture.html'),html);
 const {Script}=await import('node:vm');new Script(html.slice(html.indexOf('<script>')+8,html.lastIndexOf('</script>')));
 const server=createServer((req,res)=>{res.setHeader('Content-Type','text/html; charset=utf-8');res.end(html);});await new Promise(r=>server.listen(0,'127.0.0.1',r));
 const {chromium}=await import(process.env.PLAYWRIGHT_MODULE?pathToFileURL(process.env.PLAYWRIGHT_MODULE).href:'playwright');const browser=await chromium.launch(process.platform==='win32'&&!process.env.CI?{channel:'msedge',headless:true}:{headless:true});
-async function chooseLanguage(code){
- await page.locator('#context-card [data-language-picker]').click();
- await page.locator(`[data-language-menu]:popover-open [data-language="${code}"]`).click();
- await page.waitForFunction(code=>prefs.language===code&&document.getElementById('ag-pulse-status-bar')?.lang===code,code);
-}
 try{
  const page=await browser.newPage({viewport:{width:1100,height:860}}),errors=[];page.on('pageerror',e=>errors.push(e.message));await page.goto('http://127.0.0.1:'+server.address().port);
+ async function chooseLanguage(code){
+  await page.locator('#context-card [data-language-picker]').click();
+  await page.locator(`[data-language-menu]:popover-open [data-language="${code}"]`).click();
+  await page.waitForFunction(code=>prefs.language===code&&document.getElementById('ag-pulse-status-bar')?.lang===code,code);
+ }
 
  await page.locator('[data-card=context]').click();await page.waitForTimeout(500);assert.equal(await page.evaluate(()=>calls.length),0,'Mounting and quota refresh must not check for updates');
  assert.equal(await page.locator('#bar-github-link').count(),0);
@@ -39,7 +39,7 @@ try{
  }
  await page.evaluate(()=>{document.body.style.zoom=1;document.body.dataset.theme='dark';});
  await mkdir(join(repo,'.data/update-ui'),{recursive:true});await page.screenshot({path:join(repo,'.data/update-ui/current-zh.png')});
- await page.locator('#update-close').click();await page.locator('[data-card=context]').click();await chooseLanguage('en');assert.equal(await page.locator('#feedback-link').textContent(),'Feedback');await page.locator('#check-update').click();await page.locator('#update-status').filter({hasText:'up to date'}).waitFor();assert.equal(await page.locator('#update-title').textContent(),'Plugin update');
+ await page.locator('#update-close').click();await page.locator('[data-card=context]').click();await chooseLanguage('en');assert.equal(await page.locator('#feedback-link').textContent(),'Feedback');await page.locator('[data-card=context]').click();await page.locator('#check-update').click();await page.locator('#update-status').filter({hasText:'up to date'}).waitFor();assert.equal(await page.locator('#update-title').textContent(),'Plugin update');
  await page.locator('#update-close').click();await page.evaluate(()=>{nextUpdate='available';});await page.locator('[data-card=context]').click();await page.locator('#check-update').click();await page.locator('#update-status').filter({hasText:'Update available'}).waitFor();assert.equal(await page.locator('#update-notes img').count(),0);assert.ok((await page.locator('#update-notes').textContent()).includes('<img'));
  await page.screenshot({path:join(repo,'.data/update-ui/available-en.png')});await page.locator('#update-action').click();assert.equal(await page.locator('#plugin-update-dialog').getAttribute('aria-busy'),'true');assert.equal(await page.locator('#update-progress-track').getAttribute('aria-valuenow'),'50');assert.match(await page.locator('#update-progress-value').textContent(),/0.5 \/ 1.0 MB.*50%/);await page.screenshot({path:join(repo,'.data/update-ui/downloading-en.png')});await page.locator('#update-status').filter({hasText:'Update installed'}).waitFor();assert.equal(await page.locator('#update-progress-track').getAttribute('aria-valuenow'),'100');assert.equal(await page.locator('#update-action').textContent(),'Reload plugin');await page.locator('#update-action').click();await page.locator('#update-status').filter({hasText:'Reloading'}).waitFor();
  await page.locator('#update-close').click();await page.evaluate(()=>{nextUpdate='error';});await page.locator('[data-card=context]').click();await page.locator('#check-update').click();await page.locator('#update-status').filter({hasText:'Update incomplete'}).waitFor();assert.match(await page.locator('#update-feedback').textContent(),/Connection failed/);assert.equal(await page.locator('#update-action').textContent(),'Retry');
@@ -128,7 +128,7 @@ try{
   const hole=document.createElement('aside');hole.id='browser-hole-pane';hole.setAttribute('data-browser-hole','builtin-browser:test');hole.style.cssText='flex:0 0 540px;height:780px';
   composer.parentNode.insertBefore(wrap,composer);composer.style.margin='340px 0 0';left.append(composer);wrap.append(left,hole);
  });
- await page.locator('[data-card=context]').click();await chooseLanguage('en');await page.locator('#check-update').click();
+ await page.locator('[data-card=context]').click();await chooseLanguage('en');await page.locator('[data-card=context]').click();await page.locator('#check-update').click();
  await page.locator('#update-status').filter({hasText:'Update available'}).waitFor();
  const bounded=await page.evaluate(()=>{
   const sr=document.getElementById('ag-pulse-status-bar').shadowRoot;

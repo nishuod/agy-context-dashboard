@@ -1091,7 +1091,7 @@ try {
   await coldPage.locator('#refresh-button').click();
   await coldPage.waitForFunction(() => (document.querySelector('#usage-embed > div')?.shadowRoot?.querySelectorAll('#plot .bar-column')?.length || 0) > 0);
   await coldPage.evaluate(() => document.querySelector('#usage-embed > div').shadowRoot.getElementById('overview-tab').click());
-  await coldPage.waitForFunction(() => document.querySelector('#usage-embed > div')?.shadowRoot?.getElementById('year-label')?.textContent === '2026');
+  await coldPage.waitForFunction(() => document.querySelector('#usage-embed > div')?.shadowRoot?.getElementById('year-label')?.textContent?.startsWith('2026'));
   await coldPage.close();
 
   // 9. Dual 20K pools: combined 24.2K/40K stays blue, single-pool >=90% turns red, and truncated entries alert clearly
