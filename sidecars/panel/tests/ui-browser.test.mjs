@@ -604,7 +604,7 @@ test('font sync, scope switching and quota window reference render end-to-end in
       return Math.abs(h - sum);
     }));
     const pinBefore = {
-      localeTop: vs.getElementById('locale').getBoundingClientRect().top,
+      localeTop: vs.querySelector('[data-language-picker]').getBoundingClientRect().top,
       refreshTop: vs.getElementById('refresh').getBoundingClientRect().top,
       closeTop: vs.getElementById('close').getBoundingClientRect().top,
       tabTop: vs.getElementById('details-tab').getBoundingClientRect().top,
@@ -651,7 +651,7 @@ test('font sync, scope switching and quota window reference render end-to-end in
     return {
       scrollTop: body.scrollTop,
       pinAfter: {
-        localeTop: vs.getElementById('locale').getBoundingClientRect().top,
+        localeTop: vs.querySelector('[data-language-picker]').getBoundingClientRect().top,
         refreshTop: vs.getElementById('refresh').getBoundingClientRect().top,
         closeTop: vs.getElementById('close').getBoundingClientRect().top,
         tabTop: vs.getElementById('details-tab').getBoundingClientRect().top,
@@ -710,8 +710,11 @@ test('font sync, scope switching and quota window reference render end-to-end in
   await evalJs(`() => {
     const sr = document.getElementById('ag-pulse-status-bar').shadowRoot;
     sr.querySelector('[data-card="context"]').click();
-    sr.getElementById('card-language-zh-tw').click();
+    sr.querySelector('#context-card [data-language-picker]').click();
+    sr.querySelector('[data-language-menu]:popover-open [data-language="zh-TW"]').click();
   }`);
+  await waitUntil(`async () => (await (await fetch('/api/preferences')).json()).language === 'zh-TW'`, 'persist inline zh-TW');
+  assert.equal(await evalJs(`() => document.getElementById('ag-pulse-status-bar').shadowRoot.querySelector('#context-card [data-language-label]').textContent`), '繁體中文');
   await waitUntil(`() => (document.getElementById('ag-pulse-status-bar').shadowRoot.getElementById('week-usage').getAttribute('title') || '').includes('129.9M toks (約 216.2M 滿額)')`, 'zh-TW quota window label');
   const inlineRoundsTw = await evalJs(`() => {
     const sr = document.getElementById('ag-pulse-status-bar').shadowRoot;
@@ -731,7 +734,13 @@ test('font sync, scope switching and quota window reference render end-to-end in
     };
   }`);
   assert.deepEqual(inlineRoundsTw, { chip: '· 1輪', pill: '1 輪 · 1 步', pillTitle: '1 輪使用者輸入 · 1 個軌跡步驟（含模型回覆、工具呼叫、命令與壓縮等） · 點擊展開或收起步數構成', chipTitle: 'Ctx 20% (100K / 512K) · 1 輪', drawerOpen: true, chipCount: 1, drawerClosed: true });
-  await evalJs(`() => document.getElementById('ag-pulse-status-bar').shadowRoot.getElementById('card-language-zh').click()`);
+  await evalJs(`() => {
+    const sr = document.getElementById('ag-pulse-status-bar').shadowRoot;
+    sr.querySelector('[data-card="context"]').click();
+    sr.querySelector('#context-card [data-language-picker]').click();
+    sr.querySelector('[data-language-menu]:popover-open [data-language="zh-CN"]').click();
+  }`);
+  await waitUntil(`async () => (await (await fetch('/api/preferences')).json()).language === 'zh-CN'`, 'persist restored inline zh-CN');
   await waitUntil(`() => (document.getElementById('ag-pulse-status-bar').shadowRoot.getElementById('week-usage').getAttribute('title') || '').includes('129.9M toks (约 216.2M 满额)')`, 'restore zh-CN');
 
   const compactCheck = await evalJs(`() => {
@@ -862,15 +871,18 @@ test('font sync, scope switching and quota window reference render end-to-end in
   await waitUntil(`() => document.getElementById('integration-note').textContent.includes('已自动配置启动入口')`, 'zh-CN debugPortReady note');
 
   await evalJs(`() => {
-    document.getElementById('language-toggle').click();
-    document.querySelector('[data-language-menu] [data-language="en"]').click();
+    document.querySelector('[data-language-picker]').click();
+    document.querySelector('[data-language-menu]:popover-open [data-language="en"]').click();
   }`);
+  await waitUntil(`async () => (await (await fetch('/api/preferences')).json()).language === 'en'`, 'persist panel en');
   await waitUntil(`() => document.getElementById('integration-note').textContent.includes('launch shortcut configured')`, 'en debugPortReady note');
 
   await evalJs(`() => {
-    document.getElementById('language-toggle').click();
-    document.querySelector('[data-language-menu] [data-language="zh-TW"]').click();
+    document.querySelector('[data-language-picker]').click();
+    document.querySelector('[data-language-menu]:popover-open [data-language="zh-TW"]').click();
   }`);
+  await waitUntil(`async () => (await (await fetch('/api/preferences')).json()).language === 'zh-TW'`, 'persist panel zh-TW');
+  assert.equal(await evalJs(`() => document.querySelector('[data-language-picker] [data-language-label]').textContent`), '繁體中文');
   await waitUntil(`() => document.getElementById('integration-note').textContent.includes('已自動設定啟動捷徑')`, 'zh-TW debugPortReady note');
 
   integrationState = { state: 'reconnecting', reason: 'debug-port-disabled', hostVersion: '2.33.0', launchConfigured: false };

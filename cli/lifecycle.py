@@ -10,6 +10,7 @@ import tempfile
 from contextlib import contextmanager
 
 NAME = 'antigrative-dashboard-cli'
+LANGUAGES = ('en', 'zh-CN', 'zh-TW', 'fr', 'ja', 'ko', 'de', 'es', 'ru', 'vi', 'pt-BR', 'tr')
 
 
 def display_path(path):
@@ -95,8 +96,8 @@ def locked(base):
 def command(node, script, language=None, platform=None, hide_claude=False, show_model=False):
     platform = platform or os.sys.platform
     values = [str(node), str(script)]
-    if language and language not in ('en', 'zh-CN', 'zh-TW'):
-        raise RuntimeError('Language must be en, zh-CN or zh-TW.')
+    if language is not None and language not in LANGUAGES:
+        raise RuntimeError('Language must be one of: ' + ', '.join(LANGUAGES) + '.')
     flags = []
     if language:
         flags.extend(['--language', language])
@@ -173,7 +174,7 @@ def install(source, home, node=None, language=None, hide_claude=False, show_mode
         if version:
             meta['version'] = version
         write(root / 'installation.json', meta)
-        for name in ('cli/metrics.mjs', 'cli/render.mjs', 'cli/statusline.mjs', 'compat/platform.mjs', 'compat/preferences.mjs'):
+        for name in ('cli/metrics.mjs', 'cli/render.mjs', 'cli/statusline.mjs', 'compat/platform.mjs', 'compat/preferences.mjs', 'compat/i18n.cjs'):
             target = root / name
             target.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(Path(source) / name, target)

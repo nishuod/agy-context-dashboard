@@ -24,7 +24,7 @@ Keep a minimal pill strip beside the input. Hover for full details, or open the 
 [![Latest Release](https://img.shields.io/github/v/release/wycocoyu/agy-context-dashboard?style=flat-square&labelColor=252936&color=91adff)](https://github.com/wycocoyu/agy-context-dashboard/releases/latest)
 [![Platforms](https://img.shields.io/badge/host-Windows%20%7C%20Linux%20%7C%20macOS-83d8b9?style=flat-square&labelColor=252936)](COMPATIBILITY.md)
 [![Antigravity 2.21.1 / 2.33.0+ – 2.38.0](https://img.shields.io/badge/Antigravity-2.21.1%20%7C%202.33.0%2B%E2%80%932.38.0-c5a0ff?style=flat-square&labelColor=252936)](COMPATIBILITY.md)
-[![Languages](https://img.shields.io/badge/languages-English%20%7C%20%E7%AE%80%E4%BD%93%E4%B8%AD%E6%96%87%20%7C%20%E7%B9%81%E9%AB%94%E4%B8%AD%E6%96%87-f2b880?style=flat-square&labelColor=252936)](#readme-zh-cn)
+[![Languages](https://img.shields.io/badge/languages-12%20%7C%20English%20%7C%20%E7%AE%80%E4%BD%93%E4%B8%AD%E6%96%87%20%7C%20%E7%B9%81%E9%AB%94%E4%B8%AD%E6%96%87%20%7C%20Fran%C3%A7ais%20%7C%20%E6%97%A5%E6%9C%AC%E8%AA%9E%20%7C%20%ED%95%9C%EA%B5%AD%EC%96%B4%20%7C%20Deutsch%20%7C%20Espa%C3%B1ol%20%7C%20%D0%A0%D1%83%D1%81%D1%81%D0%BA%D0%B8%D0%B9%20%7C%20Ti%E1%BA%BFng%20Vi%E1%BB%87t%20%7C%20Portugu%C3%AAs%20%7C%20T%C3%BCrk%C3%A7e-f2b880?style=flat-square&labelColor=252936)](#docs)
 [![MIT](https://img.shields.io/badge/license-MIT-d4d9e6?style=flat-square&labelColor=252936)](LICENSE)
 
 [Preview](#preview) · [Install](#install) · [IDE](#standalone-ide) · [CLI](#antigravity-cli-status-line) · [Usage](#usage--management) · [Docs](#docs) · [Acknowledgements](#host-ui-chinese-and-acknowledgements) · [FAQ](#compatibility--faq) · [**简体中文 ↓**](#readme-zh-cn)
@@ -246,7 +246,7 @@ Source code is licensed under [MIT](LICENSE); Antigravity binaries, SDKs, and ba
 [![Latest Release](https://img.shields.io/github/v/release/wycocoyu/agy-context-dashboard?style=flat-square&labelColor=252936&color=91adff)](https://github.com/wycocoyu/agy-context-dashboard/releases/latest)
 [![Platforms](https://img.shields.io/badge/host-Windows%20%7C%20Linux%20%7C%20macOS-83d8b9?style=flat-square&labelColor=252936)](COMPATIBILITY.md)
 [![Antigravity 2.21.1 / 2.33.0+ – 2.38.0](https://img.shields.io/badge/Antigravity-2.21.1%20%7C%202.33.0%2B%E2%80%932.38.0-c5a0ff?style=flat-square&labelColor=252936)](COMPATIBILITY.md)
-[![Languages](https://img.shields.io/badge/languages-English%20%7C%20%E7%AE%80%E4%BD%93%E4%B8%AD%E6%96%87%20%7C%20%E7%B9%81%E9%AB%94%E4%B8%AD%E6%96%87-f2b880?style=flat-square&labelColor=252936)](#readme-en)
+[![Languages](https://img.shields.io/badge/languages-12%20%7C%20English%20%7C%20%E7%AE%80%E4%BD%93%E4%B8%AD%E6%96%87%20%7C%20%E7%B9%81%E9%AB%94%E4%B8%AD%E6%96%87%20%7C%20Fran%C3%A7ais%20%7C%20%E6%97%A5%E6%9C%AC%E8%AA%9E%20%7C%20%ED%95%9C%EA%B5%AD%EC%96%B4%20%7C%20Deutsch%20%7C%20Espa%C3%B1ol%20%7C%20%D0%A0%D1%83%D1%81%D1%81%D0%BA%D0%B8%D0%B9%20%7C%20Ti%E1%BA%BFng%20Vi%E1%BB%87t%20%7C%20Portugu%C3%AAs%20%7C%20T%C3%BCrk%C3%A7e-f2b880?style=flat-square&labelColor=252936)](#技术文档)
 [![MIT](https://img.shields.io/badge/license-MIT-d4d9e6?style=flat-square&labelColor=252936)](LICENSE)
 
 [看看效果](#看看效果) · [安装](#安装) · [IDE](#独立-ide) · [CLI](#antigravity-cli-状态栏) · [使用与管理](#使用与管理) · [技术文档](#技术文档) · [开源致谢](#宿主界面汉化与开源致谢) · [FAQ](#兼容性与常见问题) · [**English ↑**](#readme-en)
@@ -257,7 +257,7 @@ Source code is licensed under [MIT](LICENSE); Antigravity binaries, SDKs, and ba
 > **项目定位**：专注 Antigravity（`agy`）的上下文管理，核心围绕额度监控、上下文构成与 `compact` / `Handoff` 工作流，坚持不篡改宿主 `app.asar` 的合规 Context Harness 工程化优化，不把精力放在纯外观换肤上。
 
 > [!TIP]
-> **三语言界面 + 一键宿主汉化**：支持 `English / 简体中文 / 繁體中文`；侧栏顶部 `汉` 按钮可无侵入实时汉化 Antigravity 桌面宿主，不改 `app.asar`，关闭即还原。完整更新日志见 [CHANGELOG.md](CHANGELOG.md)。
+> **十二语言界面 + 一键宿主汉化**：语言下拉框支持 `English / 简体中文 / 繁體中文 / Français / 日本語 / 한국어 / Deutsch / Español / Русский / Tiếng Việt / Português (Brasil) / Türkçe`；侧栏顶部 `汉` 按钮可无侵入实时汉化 Antigravity 桌面宿主，不改 `app.asar`，关闭即还原。完整更新日志见 [CHANGELOG.md](CHANGELOG.md)。
 
 ## 看看效果
 

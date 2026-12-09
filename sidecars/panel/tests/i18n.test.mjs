@@ -7,9 +7,15 @@ test('all locales have matching translation keys and interpolation parameters',(
   const dictionaries=Function('return ('+create.toString().replace('let language=', 'return dictionary; let language=')+')')()();
   const keys=Object.keys(dictionaries.en).sort();
   const parameters=text=>[...text.matchAll(/\{(\w+)\}/g)].map(x=>x[1]).sort();
-  for(const locale of ['zh-CN','zh-TW']){
+  const expected=['en','zh-CN','zh-TW','fr','ja','ko','de','es','ru','vi','pt-BR','tr'];
+  assert.deepEqual(Object.keys(dictionaries).sort(),[...expected].sort());
+  for(const locale of expected){
     assert.deepEqual(Object.keys(dictionaries[locale]).sort(),keys);
-    for(const key of keys)assert.deepEqual(parameters(dictionaries[locale][key]),parameters(dictionaries.en[key]),locale+':'+key);
+    for(const key of keys){
+      assert.equal(typeof dictionaries[locale][key],'string',locale+':'+key);
+      assert.notEqual(dictionaries[locale][key].trim(),'',locale+':'+key);
+      assert.deepEqual(parameters(dictionaries[locale][key]),parameters(dictionaries.en[key]),locale+':'+key);
+    }
   }
 });
 
@@ -22,7 +28,7 @@ test('Traditional locale has safe error fallback, valid remembered toggle and UT
 });
 
 test('English is the first-use default, regardless of browser/host language',()=>{
-  for(const initial of [undefined,null,'','zh','fr']){
+  for(const initial of [undefined,null,'','zh','invalid']){
     const language=create(initial);assert.equal(language.language,'en');assert.equal(language.t('cacheTitle'),'Token usage');
   }
 });

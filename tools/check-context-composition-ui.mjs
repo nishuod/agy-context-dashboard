@@ -393,9 +393,12 @@ try {
   assert.equal(switched.markerTitle, 'Checkpoint: 80,000 → 60,000');
 
   // 7. Language switching translates group labels, toggle pills, cache row, and marker title
-  await page.locator('#ag-pulse-status-bar').locator('[data-card="context"]').click();
-  await page.locator('#ag-pulse-status-bar').locator('#card-language-zh').click();
-  await page.waitForFunction(() => document.getElementById('ag-pulse-status-bar').shadowRoot.getElementById('composition-source').textContent.includes('步级桶 + 日志估算'));
+  const inlineLanguage=page.locator('#ag-pulse-status-bar');
+  await inlineLanguage.locator('[data-card="context"]').click();
+  await inlineLanguage.locator('#context-card [data-language-picker]').click();
+  await inlineLanguage.locator('[data-language-menu]:popover-open [data-language="zh-CN"]').click();
+  await page.waitForFunction(() => testPrefs.language==='zh-CN'&&document.getElementById('ag-pulse-status-bar').shadowRoot.getElementById('composition-source').textContent.includes('步级桶 + 日志估算'));
+  assert.equal(await inlineLanguage.locator('#context-card [data-language-label]').textContent(),'简体中文');
   const zhCheck = await page.evaluate(() => {
     const sr = document.getElementById('ag-pulse-status-bar').shadowRoot;
     const labels = [...sr.querySelectorAll('#composition-list .composition-row-label')].map(n => n.textContent);

@@ -136,7 +136,9 @@ try{
    assert.equal(await view.locator('html').evaluate(()=>self.origin),'null');
     assert.equal(await view.locator('body').evaluate(e=>getComputedStyle(e).backgroundColor===getComputedStyle(document.querySelector('.panel-sticky-head')).backgroundColor),true,'SDK inline body background follows the sticky header theme');
   }
-  await view.locator('#language-toggle').click();await view.locator('[data-language-menu] [data-language="zh-CN"]').click();await view.locator('#language-toggle').filter({hasText:'中'}).waitFor();
+  const picker=view.locator('[data-language-picker]');
+  await picker.click();await view.locator('[data-language-menu]:popover-open [data-language="zh-CN"]').click();
+  await picker.getByText('简体中文',{exact:true}).waitFor();
   assert.equal(await view.locator('#context-tokens').textContent(),'20K / 100K toks');
   assert.equal(await view.locator('#context-rounds-pill').textContent(),'1 轮 · 1 步');
   assert.match(await view.locator('#context-rounds-pill').getAttribute('title'),/1 轮用户输入 · 1 个轨迹步骤/);
@@ -145,15 +147,18 @@ try{
   assert.equal(await view.locator('#cache-card .hero-label').textContent(),'本会话 Token · 缓存');
   assert.equal(await view.locator('#cache-card .rate-pill').textContent(),'缓存命中率：75.0%');
    await assertPanelWidth(view);
-  await view.locator('#language-toggle').click();await page.keyboard.press('End');await page.keyboard.press('Enter');
-  await view.locator('#language-toggle').filter({hasText:'繁'}).waitFor();
+  await picker.click();await page.keyboard.press('End');
+  assert.equal(await view.locator('[data-language-menu] [data-language="tr"]').evaluate(item=>item===item.ownerDocument.activeElement),true);
+  await page.keyboard.press('Home');await page.keyboard.press('ArrowDown');await page.keyboard.press('Enter');
+  await picker.getByText('繁體中文',{exact:true}).waitFor();
+  await page.waitForFunction(async()=>((await(await fetch('/api/preferences')).json()).language==='zh-TW'));
   assert.deepEqual(await view.locator('.metric-label span').allTextContents(),['速率','本對話 Token','配額','上下文']);
    await assertPanelWidth(view);assert.equal(await view.locator('#context-tokens').textContent(),'20K / 100K toks');
   assert.equal(await view.locator('#context-rounds-pill').textContent(),'1 輪 · 1 步');
   assert.match(await view.locator('#context-rounds-pill').getAttribute('title'),/1 輪使用者輸入 · 1 個軌跡步驟/);
-  await view.locator('#language-toggle').click();await page.keyboard.press('Escape');
+  await picker.click();await page.keyboard.press('Escape');
   assert.equal(await view.locator('[data-language-menu]').evaluate(e=>e.matches(':popover-open')),false);
-  await view.locator('#language-toggle').click();await view.locator('[data-language-menu] [data-language="zh-CN"]').click();
+  await picker.click();await view.locator('[data-language-menu]:popover-open [data-language="zh-CN"]').click();
   await mkdir(join(repo,'.data/sidebar-design'),{recursive:true});
    for(const name of ['speed','cache','quota','context']){await view.locator(`[data-card=${name}]`).click();await page.waitForTimeout(180);await page.screenshot({path:join(repo,`.data/sidebar-design/${mode}-${name}-zh.png`)});}
   rate=51.2;await view.locator('#refresh-button').click();await view.locator('#strip-tps').filter({hasText:'51.2'}).waitFor();
@@ -175,7 +180,7 @@ try{
    await assertPanelWidth(page);
   const header=await page.locator('.widget-header').evaluate(element=>{
    const rect=element.getBoundingClientRect();
-   const parts=[...element.querySelectorAll('.brand>.icon,#panel-name,#connection-dot,#panel-version,#host-i18n-toggle,#language-toggle,#quota-group,#refresh-button')]
+   const parts=[...element.querySelectorAll('.brand>.icon,#panel-name,#connection-dot,#panel-version,#host-i18n-toggle,[data-language-picker],#quota-group,#refresh-button')]
     .filter(node=>getComputedStyle(node).display!=='none'&&!node.hidden).map(node=>{
      const box=node.getBoundingClientRect();return {name:node.id||'brand-icon',left:box.left,right:box.right,top:box.top,bottom:box.bottom,width:box.width};
     });
@@ -257,7 +262,7 @@ try{
  await page.waitForFunction(async()=>{const p=await(await fetch('/api/preferences')).json();return p.autoRelaunchDebug===true;});
  assert.equal(prefs.autoRelaunchDebug,true);
  assert.equal(await page.locator('#auto-relaunch-toggle').isChecked(),true);
- await page.locator('#language-toggle').click();await page.locator('[data-language-menu] [data-language="zh-CN"]').click();
+ await page.locator('[data-language-picker]').click();await page.locator('[data-language-menu]:popover-open [data-language="zh-CN"]').click();
  await page.locator('#relaunch-debug-button').filter({hasText:'一键重启并恢复状态栏'}).waitFor();
  assert.equal(await page.locator('#host-i18n-toggle').getAttribute('aria-pressed'),'false');
  await page.locator('#host-i18n-toggle').click();

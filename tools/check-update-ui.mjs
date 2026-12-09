@@ -17,6 +17,11 @@ await writeFile(join(repo,'.data/update-ui/updater-fixture.html'),html);
 const {Script}=await import('node:vm');new Script(html.slice(html.indexOf('<script>')+8,html.lastIndexOf('</script>')));
 const server=createServer((req,res)=>{res.setHeader('Content-Type','text/html; charset=utf-8');res.end(html);});await new Promise(r=>server.listen(0,'127.0.0.1',r));
 const {chromium}=await import(process.env.PLAYWRIGHT_MODULE?pathToFileURL(process.env.PLAYWRIGHT_MODULE).href:'playwright');const browser=await chromium.launch(process.platform==='win32'&&!process.env.CI?{channel:'msedge',headless:true}:{headless:true});
+async function chooseLanguage(code){
+ await page.locator('#context-card [data-language-picker]').click();
+ await page.locator(`[data-language-menu]:popover-open [data-language="${code}"]`).click();
+ await page.waitForFunction(code=>prefs.language===code&&document.getElementById('ag-pulse-status-bar')?.lang===code,code);
+}
 try{
  const page=await browser.newPage({viewport:{width:1100,height:860}}),errors=[];page.on('pageerror',e=>errors.push(e.message));await page.goto('http://127.0.0.1:'+server.address().port);
 
@@ -34,7 +39,7 @@ try{
  }
  await page.evaluate(()=>{document.body.style.zoom=1;document.body.dataset.theme='dark';});
  await mkdir(join(repo,'.data/update-ui'),{recursive:true});await page.screenshot({path:join(repo,'.data/update-ui/current-zh.png')});
- await page.locator('#update-close').click();await page.locator('[data-card=context]').click();await page.locator('#card-language-en').click();assert.equal(await page.locator('#feedback-link').textContent(),'Feedback');await page.locator('#check-update').click();await page.locator('#update-status').filter({hasText:'up to date'}).waitFor();assert.equal(await page.locator('#update-title').textContent(),'Plugin update');
+ await page.locator('#update-close').click();await page.locator('[data-card=context]').click();await chooseLanguage('en');assert.equal(await page.locator('#feedback-link').textContent(),'Feedback');await page.locator('#check-update').click();await page.locator('#update-status').filter({hasText:'up to date'}).waitFor();assert.equal(await page.locator('#update-title').textContent(),'Plugin update');
  await page.locator('#update-close').click();await page.evaluate(()=>{nextUpdate='available';});await page.locator('[data-card=context]').click();await page.locator('#check-update').click();await page.locator('#update-status').filter({hasText:'Update available'}).waitFor();assert.equal(await page.locator('#update-notes img').count(),0);assert.ok((await page.locator('#update-notes').textContent()).includes('<img'));
  await page.screenshot({path:join(repo,'.data/update-ui/available-en.png')});await page.locator('#update-action').click();assert.equal(await page.locator('#plugin-update-dialog').getAttribute('aria-busy'),'true');assert.equal(await page.locator('#update-progress-track').getAttribute('aria-valuenow'),'50');assert.match(await page.locator('#update-progress-value').textContent(),/0.5 \/ 1.0 MB.*50%/);await page.screenshot({path:join(repo,'.data/update-ui/downloading-en.png')});await page.locator('#update-status').filter({hasText:'Update installed'}).waitFor();assert.equal(await page.locator('#update-progress-track').getAttribute('aria-valuenow'),'100');assert.equal(await page.locator('#update-action').textContent(),'Reload plugin');await page.locator('#update-action').click();await page.locator('#update-status').filter({hasText:'Reloading'}).waitFor();
  await page.locator('#update-close').click();await page.evaluate(()=>{nextUpdate='error';});await page.locator('[data-card=context]').click();await page.locator('#check-update').click();await page.locator('#update-status').filter({hasText:'Update incomplete'}).waitFor();assert.match(await page.locator('#update-feedback').textContent(),/Connection failed/);assert.equal(await page.locator('#update-action').textContent(),'Retry');
@@ -47,9 +52,9 @@ try{
  await page.locator('#update-status').filter({hasText:'up to date'}).waitFor();
  assert.equal(await page.locator('#update-action').isVisible(),false);
  await page.locator('#update-close').click();await page.locator('[data-card=context]').click();
- await page.locator('#card-language-zh-tw').click();await page.locator('[data-card=context]').click();
+ await chooseLanguage('zh-TW');await page.locator('[data-card=context]').click();
  const footer=await page.locator('.card-language',{has:page.locator('#check-update')}).evaluate(row=>{const r=row.getBoundingClientRect(),gh=row.querySelector('#github-repo-link'),fb=row.querySelector('#feedback-link'),upd=row.querySelector('#check-update');return {overflow:row.scrollWidth>row.clientWidth,inside:[...row.querySelectorAll('button,a')].filter(b=>b.getClientRects().length).every(b=>{const x=b.getBoundingClientRect();return x.left>=r.left&&x.right<=r.right+.5;}),githubHref:gh?.getAttribute('href'),githubTarget:gh?.getAttribute('target'),githubRel:gh?.getAttribute('rel'),feedbackHref:fb?.getAttribute('href'),feedbackTarget:fb?.getAttribute('target'),feedbackRel:fb?.getAttribute('rel'),feedbackText:fb?.textContent,feedbackHasSvg:!!fb?.querySelector('svg'),githubLeftOfUpdate:!!(gh&&upd&&gh.getBoundingClientRect().right<=upd.getBoundingClientRect().left),feedbackBetween:!!(gh&&fb&&upd&&gh.getBoundingClientRect().right<=fb.getBoundingClientRect().left+1&&fb.getBoundingClientRect().right<=upd.getBoundingClientRect().left+1)};});
- assert.equal(footer.overflow,false);assert.equal(footer.inside,true,'Three languages, GitHub link, feedback link and update button fit the context footer');
+ assert.equal(footer.overflow,false);assert.equal(footer.inside,true,'Language picker, GitHub link, feedback link and update button fit the context footer');
  assert.equal(footer.githubHref,'https://github.com/wycocoyu/agy-context-dashboard');assert.equal(footer.githubTarget,'_blank');assert.equal(footer.githubRel,'noopener noreferrer');assert.equal(footer.githubLeftOfUpdate,true);
  assert.equal(footer.feedbackHref,'https://github.com/wycocoyu/agy-context-dashboard/issues/191');assert.equal(footer.feedbackTarget,'_blank');assert.equal(footer.feedbackRel,'noopener noreferrer');assert.equal(footer.feedbackText,'反饋');assert.equal(footer.feedbackHasSvg,false);assert.equal(footer.feedbackBetween,true);
  assert.equal(await page.locator('#check-update').textContent(),'檢查更新');
@@ -82,7 +87,7 @@ try{
   ['zh-TW','verification','plan-expired','更新資訊已變更或過期，請重新檢查更新'],
  ]){
   await page.locator('#update-close').click();await page.locator('[data-card=context]').click();
-  await page.locator(`[data-language-choice="${language}"]`).click();await page.locator('[data-card=context]').click();
+  await chooseLanguage(language);await page.locator('[data-card=context]').click();
   await page.evaluate(({code,detail})=>{agPulseHost.updatePlugin=async()=>({state:'error',host:'app',currentVersion:'0.8.8',latestVersion:'0.8.9',error:code,errorDetail:detail,privatePath:'C:\\private-user\\.gemini',traceback:'secret traceback'});},{code,detail});
   await page.locator('#check-update').click();
   await page.locator('#update-feedback').filter({hasText:message}).waitFor();
@@ -123,7 +128,7 @@ try{
   const hole=document.createElement('aside');hole.id='browser-hole-pane';hole.setAttribute('data-browser-hole','builtin-browser:test');hole.style.cssText='flex:0 0 540px;height:780px';
   composer.parentNode.insertBefore(wrap,composer);composer.style.margin='340px 0 0';left.append(composer);wrap.append(left,hole);
  });
- await page.locator('[data-card=context]').click();await page.locator('#card-language-en').click();await page.locator('#check-update').click();
+ await page.locator('[data-card=context]').click();await chooseLanguage('en');await page.locator('#check-update').click();
  await page.locator('#update-status').filter({hasText:'Update available'}).waitFor();
  const bounded=await page.evaluate(()=>{
   const sr=document.getElementById('ag-pulse-status-bar').shadowRoot;

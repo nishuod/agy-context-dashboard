@@ -437,7 +437,8 @@ try {
     sr.getElementById('pulse-settings-toggle').click();
     sr.querySelector('[data-quota-display-choice="weekly"]').click();
     sr.querySelector('[data-cache-chip-mode="hit"]').click();
-    sr.querySelector('#pulse-settings-dialog [data-language-choice="zh-CN"]').click();
+    sr.querySelector('#pulse-settings-dialog [data-language-picker]').click();
+    sr.querySelector('[data-language-menu]:popover-open [data-language="zh-CN"]').click();
   });
   await waitUntil(() => {
     const sr = document.getElementById('ag-pulse-status-bar')?.shadowRoot;
@@ -462,7 +463,8 @@ try {
   }
   await evalJs(() => {
     const sr = document.getElementById('ag-pulse-status-bar').shadowRoot;
-    sr.querySelector('#pulse-settings-dialog [data-language-choice="en"]').click();
+    sr.querySelector('#pulse-settings-dialog [data-language-picker]').click();
+    sr.querySelector('[data-language-menu]:popover-open [data-language="en"]').click();
     sr.getElementById('pulse-settings-close').click();
   });
   await waitUntil(() => {
@@ -618,7 +620,8 @@ try {
     const sr = document.getElementById('ag-pulse-status-bar').shadowRoot;
     sr.querySelector('[data-card="context"]').click();
     sr.getElementById('pulse-settings-toggle').click();
-    sr.querySelector('#pulse-settings-dialog [data-language-choice="zh-CN"]').click();
+    sr.querySelector('#pulse-settings-dialog [data-language-picker]').click();
+    sr.querySelector('[data-language-menu]:popover-open [data-language="zh-CN"]').click();
     sr.querySelector('[data-bar-row="speed"] [role="switch"]').click();
     sr.querySelector('[data-bar-row="speed"] [role="switch"]')?.blur?.();
     sr.getElementById('pulse-settings-close').click();

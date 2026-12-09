@@ -395,6 +395,11 @@ def cli_lifecycle():
     return _load_local_module('pulse_cli_lifecycle', SOURCE / 'cli' / 'lifecycle.py')
 
 
+def cli_languages():
+    # Partial source copies carry no CLI module; CLI actions validate the choice later.
+    return cli_lifecycle().LANGUAGES if (SOURCE / 'cli' / 'lifecycle.py').is_file() else None
+
+
 def launch_config():
     return _load_local_module('pulse_launch_config', SOURCE / 'compat' / 'launch_config.py')
 
@@ -894,7 +899,7 @@ def main():
     p.add_argument('--with-launcher', action='store_true', help='Also install a desktop debug-port launcher shortcut')
     p.add_argument('--remote-bridge-port', type=int, help='Enable optional loopback-only Remote SSH metrics bridge on 127.0.0.1:<port>')
     p.add_argument('--node', help='Node.js 20+ executable when installing the CLI adapter with --with-cli')
-    p.add_argument('--language', choices=('en', 'zh-CN', 'zh-TW'), help='Override shared desktop language choice when used with --with-cli')
+    p.add_argument('--language', choices=cli_languages(), help='Override shared desktop language choice when used with --with-cli')
     p.add_argument('--hide-claude', action='store_true', help='Hide the known Claude (3p) quota row when used with --with-cli')
     p.add_argument('--show-model', action='store_true', help='Show the active model name on the top line when used with --with-cli')
     for action in ('enable', 'disable', 'uninstall'): sub.add_parser(action)
@@ -919,7 +924,7 @@ def main():
     p.add_argument('--app-path', type=Path, help='Path to the desktop app resources/app.asar for a custom installation')
     p = sub.add_parser('install-cli', help='Install the official CLI statusLine adapter independently of desktop')
     p.add_argument('--node', help='Node.js 20+ executable (defaults to PATH)')
-    p.add_argument('--language', choices=('en', 'zh-CN', 'zh-TW'), help='Override shared desktop language choice')
+    p.add_argument('--language', choices=cli_languages(), help='Override shared desktop language choice')
     p.add_argument('--hide-claude', action='store_true', help='Hide the known Claude (3p) quota row')
     p.add_argument('--show-model', action='store_true', help='Show the active model name on the top line (useful on narrow terminals)')
     for action in ('uninstall-cli', 'status-cli'): sub.add_parser(action)

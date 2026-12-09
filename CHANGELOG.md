@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.26 — 2026-12-08
+
+- **Twelve dashboard languages & shared language dropdown (`compat/i18n.cjs`, `sidecars/panel/`, `cli/`, `ide/`, `tools/sync-locales.mjs`, [#263](https://github.com/wycocoyu/agy-context-dashboard/pull/263), [#260](https://github.com/wycocoyu/agy-context-dashboard/pull/260))**: Expanded dashboard localization to 12 languages (`en`, `zh-CN`, `zh-TW`, `fr`, `ja`, `ko`, `de`, `es`, `ru`, `vi`, `pt`, `tr`) with a shared language picker across the inline widget, sidebar panel, IDE extension, and CLI, plus automated locale key synchronization checks (`tools/sync-locales.mjs`).
+- **Turkish (`tr`) localization (`compat/i18n.cjs`, `sidecars/panel/`, `cli/`, [#260](https://github.com/wycocoyu/agy-context-dashboard/pull/260))**: Added full Turkish language support across the inline UI, sidebar panel, and CLI status line.
+- **Documentation & branch workflow updates (`README.md`, `README.en.md`, `CONTRIBUTING.md`)**: Updated README language badges for all 12 supported languages and documented `dev` as the default integration branch.
+
 ## 1.0.25 — 2026-12-08
 
 - **Remote SSH left-nav dashboard fix & bidirectional shared UI preference / Host UI Chinese (`汉`) sync (`compat/{host-settings.cjs,inline-widget.cjs}`, `sidecars/panel/{app.js,tests/host-settings.test.mjs}`, [#253](https://github.com/wycocoyu/agy-context-dashboard/issues/253), [#255](https://github.com/wycocoyu/agy-context-dashboard/pull/255))**: Prioritized the current window's host-mounted `iframe[data-testid="sidecar-iframe"]` over the local CDP-injected `window.__agPulsePanelUrl` in `resolvePanelBaseUrl()`, fixing HTTP `404` blank screens in Remote SSH windows and refreshing `dashFrameEl.src` automatically on delayed sidecar mounting; added source-validated bidirectional `postMessage` synchronization for shared UI preferences (`language`, `hostUiLocalization` / `汉` button, theme, and preset wallpaper) without echo loops so toggling `汉` inside a Remote SSH panel translates the outer Antigravity window immediately.

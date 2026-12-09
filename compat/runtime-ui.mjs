@@ -6,6 +6,9 @@ import { homedir } from 'node:os';
 import { platformPaths } from './platform.mjs';
 import { createHash } from 'node:crypto';
 import { sanitizeRemoteHost, buildRendererTrajectoryProbe } from './remote-ssh.mjs';
+import createI18n from './i18n.cjs';
+
+const { isLanguage } = createI18n();
 
 const LOOPBACK = new Set(['127.0.0.1', 'localhost', '[::1]']);
 const GUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -384,7 +387,7 @@ export class RuntimeUi {
         const cid = typeof payload.conversationId === 'string' && GUID.test(payload.conversationId) ? payload.conversationId : null;
         const goal = typeof payload.goal === 'string' ? payload.goal.replace(/[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]/g, '').trim().slice(0, 320) : '';
         const model = typeof payload.model === 'string' ? payload.model.replace(/[\x00-\x1f\x7f]/g, '').trim().slice(0, 120) : '';
-        const locale = ['en', 'zh-CN', 'zh-TW'].includes(payload.locale) ? payload.locale : 'en';
+        const locale = isLanguage(payload.locale) ? payload.locale : 'en';
         let ideHubPort;
         if (connection.ideWebview && connection.origin) {
           try { const hp = Number(new URL(connection.origin).port); if (Number.isInteger(hp) && hp >= 1 && hp <= 65535) ideHubPort = hp; } catch {}

@@ -607,6 +607,13 @@ test('host-settings Accounts UI renders collect/switch/remove/login flows cleanl
       this.classList = { add() {}, remove() {} };
     }
     get isConnected() { for (let c = this; c; c = c.parentNode) if (c === doc.documentElement) return true; return false; }
+    get ownerDocument() { return doc; }
+    matches(selector) { return selector === ':popover-open' && this.popoverOpen === true; }
+    showPopover() { this.popoverOpen = true; }
+    hidePopover() { this.popoverOpen = false; }
+    focus() { doc.activeElement = this; }
+    scrollIntoView() {}
+    getBoundingClientRect() { return { left: 0, top: 0, right: 160, bottom: 32, width: 160, height: 32 }; }
     get children() { return this.childNodes.filter(n => n.nodeType === 1); }
     get firstChild() { return this.childNodes[0] || null; }
     get nextSibling() { const i = this.parentNode?.childNodes.indexOf(this) ?? -1; return i >= 0 ? this.parentNode.childNodes[i + 1] || null : null; }
@@ -619,6 +626,7 @@ test('host-settings Accounts UI renders collect/switch/remove/login flows cleanl
     setAttribute(k, v) { this.attributes.set(k, String(v)); }
     removeAttribute(k) { this.attributes.delete(k); }
     appendChild(n) { if (n.parentNode) n.remove(); n.parentNode = n.parentElement = this; this.childNodes.push(n); return n; }
+    append(...nodes) { for (const n of nodes) this.appendChild(n); }
     insertBefore(n, ref) { if (!ref) return this.appendChild(n); if (n.parentNode) n.remove(); const i = this.childNodes.indexOf(ref); n.parentNode = n.parentElement = this; this.childNodes.splice(i < 0 ? this.childNodes.length : i, 0, n); return n; }
     removeChild(n) { const i = this.childNodes.indexOf(n); if (i >= 0) { this.childNodes.splice(i, 1); n.parentNode = n.parentElement = null; } return n; }
     remove() { this.parentNode?.removeChild(this); }
@@ -665,6 +673,10 @@ test('host-settings Accounts UI renders collect/switch/remove/login flows cleanl
     documentElement: root,
     head,
     body,
+    listeners: new Map(),
+    defaultView: { innerWidth: 1280, innerHeight: 800, addEventListener() {}, removeEventListener() {} },
+    addEventListener(type, fn) { if (!this.listeners.has(type)) this.listeners.set(type, []); this.listeners.get(type).push(fn); },
+    removeEventListener(type, fn) { const list = this.listeners.get(type) || []; const i = list.indexOf(fn); if (i >= 0) list.splice(i, 1); },
     createElement: tag => new El(tag),
     createElementNS: (_ns, tag) => new El(tag),
     getElementById: id => root.querySelector(`[id="${id}"]`),

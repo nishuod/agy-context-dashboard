@@ -20,7 +20,7 @@ Keep a minimal pill strip beside the input. Hover for full details, or open the 
 [![Latest Release](https://img.shields.io/github/v/release/wycocoyu/agy-context-dashboard?style=flat-square&labelColor=252936&color=91adff)](https://github.com/wycocoyu/agy-context-dashboard/releases/latest)
 [![Platforms](https://img.shields.io/badge/host-Windows%20%7C%20Linux%20%7C%20macOS-83d8b9?style=flat-square&labelColor=252936)](COMPATIBILITY.md)
 [![Antigravity 2.21.1 / 2.33.0+ – 2.38.0](https://img.shields.io/badge/Antigravity-2.21.1%20%7C%202.33.0%2B%E2%80%932.38.0-c5a0ff?style=flat-square&labelColor=252936)](COMPATIBILITY.md)
-[![Languages](https://img.shields.io/badge/languages-English%20%7C%20%E7%AE%80%E4%BD%93%E4%B8%AD%E6%96%87%20%7C%20%E7%B9%81%E9%AB%94%E4%B8%AD%E6%96%87-f2b880?style=flat-square&labelColor=252936)](README.zh-CN.md)
+[![Languages](https://img.shields.io/badge/languages-12%20%7C%20English%20%7C%20%E7%AE%80%E4%BD%93%E4%B8%AD%E6%96%87%20%7C%20%E7%B9%81%E9%AB%94%E4%B8%AD%E6%96%87%20%7C%20Fran%C3%A7ais%20%7C%20%E6%97%A5%E6%9C%AC%E8%AA%9E%20%7C%20%ED%95%9C%EA%B5%AD%EC%96%B4%20%7C%20Deutsch%20%7C%20Espa%C3%B1ol%20%7C%20%D0%A0%D1%83%D1%81%D1%81%D0%BA%D0%B8%D0%B9%20%7C%20Ti%E1%BA%BFng%20Vi%E1%BB%87t%20%7C%20Portugu%C3%AAs%20%7C%20T%C3%BCrk%C3%A7e-f2b880?style=flat-square&labelColor=252936)](#docs)
 [![MIT](https://img.shields.io/badge/license-MIT-d4d9e6?style=flat-square&labelColor=252936)](LICENSE)
 
 [Preview](#preview) · [Install](#install) · [IDE](#standalone-ide) · [CLI](#antigravity-cli-status-line) · [Usage](#usage--management) · [Docs](#docs) · [Acknowledgements](#host-ui-chinese-and-acknowledgements) · [FAQ](#compatibility--faq) · [**简体中文**](README.zh-CN.md)
@@ -31,7 +31,7 @@ Keep a minimal pill strip beside the input. Hover for full details, or open the 
 > **Project Scope**: Focused exclusively on Antigravity (`agy`) context management—quota tracking, context composition, and `compact` / `Handoff` workflows—through policy-compliant Context Harness engineering without patching `app.asar`, rather than cosmetic skinning.
 
 > [!TIP]
-> **3-Language UI + 1-Click Host UI Chinese**: Supports `English / 简体中文 / 繁體中文`. Click `汉` in the panel header to translate the Antigravity Desktop UI live without patching `app.asar` (turning it off restores exact English). See [CHANGELOG.md](CHANGELOG.md) for all releases.
+> **12-Language UI + 1-Click Host UI Chinese**: The language dropdown supports `English / 简体中文 / 繁體中文 / Français / 日本語 / 한국어 / Deutsch / Español / Русский / Tiếng Việt / Português (Brasil) / Türkçe`. Click `汉` in the panel header to translate the Antigravity Desktop UI live without patching `app.asar` (turning it off restores exact English). See [CHANGELOG.md](CHANGELOG.md) for all releases.
 
 ## Preview
 

@@ -77,6 +77,7 @@ module.exports = function createHostSettings({
   let settingsScrollEl = null;
   let panelRootEl = null;
   let panelThemeController = null;
+  let languagePicker = null;
   let sidebarClickHandler = null;
   let windowPopstateHandler = null;
   let windowKeydownHandler = null;
@@ -112,7 +113,7 @@ module.exports = function createHostSettings({
     relaunchState: '',
   };
 
-  const navLabelText = () => (language?.language === 'zh-CN' ? 'agy 仪表盘' : language?.language === 'zh-TW' ? 'agy 儀表板' : 'agy dashboard');
+  const navLabelText = () => `agy ${t('workspaceTabDashboard')}`;
   const readLocationPath = () => (typeof win?.location?.pathname === 'string' ? win.location.pathname : '');
 
   function ensureGlobalStyle() {
@@ -340,6 +341,7 @@ module.exports = function createHostSettings({
       '.hs-seg-btn:hover{color:var(--pulse-foreground,#e1e3e7);}',
       '.hs-seg-btn[aria-pressed="true"]{background:var(--pulse-selected,#444950);color:var(--pulse-foreground,#e1e3e7);font-weight:600;}',
       '.hs-seg-btn[data-save-failed="true"]{outline:1px solid var(--pulse-danger,#e99b9b);}',
+      '[data-language-picker][data-save-failed="true"]{color:var(--pulse-warning)!important;text-decoration:underline dotted;}',
       '.hs-colors{display:flex;flex-direction:column;gap:8px;padding-top:4px;}',
       '.hs-color-row{display:flex;align-items:center;justify-content:space-between;gap:10px;}',
       '.hs-color-label{font-size:12px;color:var(--pulse-foreground,#e1e3e7);}',
@@ -590,7 +592,7 @@ module.exports = function createHostSettings({
   function extractBridgeablePreferences(raw, { includeDefaultHostI18n = false } = {}) {
     if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return {};
     const out = {};
-    if (['en', 'zh-CN', 'zh-TW'].includes(raw.language)) out.language = raw.language;
+    if (language.isLanguage(raw.language)) out.language = raw.language;
     if (['minimal', 'bolt'].includes(raw.speedStyle)) out.speedStyle = raw.speedStyle;
     if (['both', 'auto', 'compact', 'weekly'].includes(raw.quotaDisplay)) out.quotaDisplay = raw.quotaDisplay;
     if (typeof raw.hostUiLocalization === 'boolean') out.hostUiLocalization = raw.hostUiLocalization;
@@ -756,6 +758,8 @@ module.exports = function createHostSettings({
   function ensurePanelHost() {
     if (!mountedContentPane || !mountedContentPane.isConnected) return false;
     if (panelHost && panelHost.parentElement === mountedContentPane) return true;
+    languagePicker?.dispose();
+    languagePicker = null;
     panelHost?.remove?.();
     if (panelThemeController) {
       panelThemeController.dispose?.();
@@ -1133,12 +1137,7 @@ module.exports = function createHostSettings({
   function formatAddedDate(iso) {
     const ms = Date.parse(iso || '');
     if (!Number.isFinite(ms)) return '';
-    const d = new Date(ms);
-    if (language?.language === 'zh-CN' || language?.language === 'zh-TW') {
-      return t('accountsAddedDate', { date: `${d.getMonth() + 1}月${d.getDate()}日` });
-    }
-    const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-    return t('accountsAddedDate', { date: `${months[d.getMonth()]} ${d.getDate()}` });
+    return t('accountsAddedDate', { date: new Intl.DateTimeFormat(language.locale, { month: 'short', day: 'numeric' }).format(ms) });
   }
 
   function formatRelativeAge(iso) {
@@ -1146,16 +1145,9 @@ module.exports = function createHostSettings({
     if (!Number.isFinite(ms)) return '';
     const diffSec = Math.max(0, Math.floor((Date.now() - ms) / 1000));
     if (diffSec < 60) return t('accountsQuotaJustNow');
-    const mins = Math.floor(diffSec / 60);
-    if (mins < 60) {
-      return language?.language === 'en' ? `${mins}m ago` : `${mins} 分钟前`.replace('分', language?.language === 'zh-TW' ? '分' : '分').replace('钟', language?.language === 'zh-TW' ? '鐘' : '钟');
-    }
-    const hrs = Math.floor(mins / 60);
-    if (hrs < 24) {
-      return language?.language === 'en' ? `${hrs}h ago` : (language?.language === 'zh-TW' ? `${hrs} 小時前` : `${hrs} 小时前`);
-    }
-    const days = Math.floor(hrs / 24);
-    return language?.language === 'en' ? `${days}d ago` : `${days} 天前`;
+    const mins = Math.floor(diffSec / 60), hrs = Math.floor(mins / 60);
+    const [value, unit] = mins < 60 ? [mins, 'minute'] : hrs < 24 ? [hrs, 'hour'] : [Math.floor(hrs / 24), 'day'];
+    return new Intl.RelativeTimeFormat(language.locale, { style: 'short' }).format(-value, unit);
   }
 
   function tierBadgeClass(planTag) {
@@ -1959,33 +1951,11 @@ module.exports = function createHostSettings({
         },
       ])
     );
-    addRow(
-      secCore,
-      t('dashboardLanguage'),
-      segGroup(t('dashboardLanguage'), [
-        {
-          label: 'EN',
-          attrs: { 'data-language-choice': 'en' },
-          active: language?.language === 'en',
-          failed: Boolean(preferences?.error),
-          onClick: () => void preferences?.choose?.('en'),
-        },
-        {
-          label: '简',
-          attrs: { 'data-language-choice': 'zh-CN' },
-          active: language?.language === 'zh-CN',
-          failed: Boolean(preferences?.error),
-          onClick: () => void preferences?.choose?.('zh-CN'),
-        },
-        {
-          label: '繁',
-          attrs: { 'data-language-choice': 'zh-TW' },
-          active: language?.language === 'zh-TW',
-          failed: Boolean(preferences?.error),
-          onClick: () => void preferences?.choose?.('zh-TW'),
-        },
-      ])
-    );
+    const languageButton = el('button');
+    languageButton.type = 'button';
+    languageButton.id = 'host-settings-language-picker';
+    languageButton.setAttribute('data-language-picker', 'true');
+    addRow(secCore, t('dashboardLanguage'), languageButton);
     if (resolvePanelBaseUrl()) {
       addRow(
         secCore,
@@ -2604,12 +2574,19 @@ module.exports = function createHostSettings({
       : (activeInputEl?.getAttribute?.('data-account-import-path') === 'true' ? 'data-account-import-path' : '');
     const selStart = focusedAccountInputAttr && typeof activeInputEl?.selectionStart === 'number' ? activeInputEl.selectionStart : null;
     const selEnd = focusedAccountInputAttr && typeof activeInputEl?.selectionEnd === 'number' ? activeInputEl.selectionEnd : null;
+    const restoreLanguageFocus = activeInputEl?.id === 'host-settings-language-picker' || languagePicker?.isOpen();
+    languagePicker?.dispose();
     if (typeof panelRootEl.replaceChildren === 'function') {
       panelRootEl.replaceChildren(...sections);
     } else {
       while (panelRootEl.firstChild) panelRootEl.removeChild(panelRootEl.firstChild);
       for (const child of sections) panelRootEl.appendChild(child);
     }
+    languagePicker = language.mountLanguagePicker({ button: languageButton, parent: panelShadow || panelHost, choose: next => preferences.choose(next), getBounds: () => panelHost.getBoundingClientRect() });
+    languageButton.setAttribute('aria-label', t('dashboardLanguage'));
+    languageButton.title = preferences?.error ? t('languageSaveFailed') : t('dashboardLanguage');
+    if (preferences?.error) languageButton.setAttribute('data-save-failed', 'true');
+    if (restoreLanguageFocus && active && effectiveTab === 'settings') languageButton.focus({ preventScroll: true });
     if (focusedAccountInputAttr) {
       const nextInput = panelRootEl.querySelector?.(`[${focusedAccountInputAttr}="true"]`);
       if (nextInput && !nextInput.disabled) {
@@ -2626,6 +2603,7 @@ module.exports = function createHostSettings({
   }
 
   function deactivate() {
+    languagePicker?.close(false);
     clearAccountPoll();
     active = false;
     activeLocationPath = '';
@@ -2682,6 +2660,8 @@ module.exports = function createHostSettings({
     windowPopstateHandler = null;
     windowKeydownHandler = null;
     deactivate();
+    languagePicker?.dispose();
+    languagePicker = null;
     if (panelThemeController) {
       panelThemeController.dispose?.();
       panelThemeController = null;

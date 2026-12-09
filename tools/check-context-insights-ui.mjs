@@ -816,8 +816,8 @@ try {
   await page.locator('#context-model').filter({ hasText: 'Gemini 4 Neon (High)' }).waitFor();
 
   // 5. Language switching + narrow viewport overflow check (all 6 top-level tabs)
-  await page.locator('#language-toggle').click();
-  await page.locator('[data-language-menu] [data-language="zh-CN"]').click();
+  await page.locator('[data-language-picker]').click();
+  await page.locator('[data-language-menu]:popover-open [data-language="zh-CN"]').click();
   await page.locator('#view-insights-tab').filter({ hasText: '全局洞察' }).waitFor();
   assert.deepEqual(
     await page.locator('.panel-view-tab').evaluateAll(els => els.map(el => {
@@ -1392,8 +1392,8 @@ try {
 
   // Switch to zh-CN at narrow 280px viewport -> zero overflow & translated headers
   await reqPage.setViewportSize({ width: 280, height: 700 });
-  await reqPage.locator('#language-toggle').click();
-  await reqPage.locator('[data-language-menu] [data-language="zh-CN"]').click();
+  await reqPage.locator('[data-language-picker]').click();
+  await reqPage.locator('[data-language-menu]:popover-open [data-language="zh-CN"]').click();
   await reqPage.locator('#view-requests-tab').filter({ hasText: '请求日志' }).waitFor();
   await reqPage.locator('#view-requests-tab').click();
   await reqPage.locator('#requests-tbody tr').first().waitFor({ state: 'visible' });

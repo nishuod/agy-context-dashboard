@@ -79,7 +79,12 @@ try{
  await page.evaluate(()=>{testQuality=null;});
  await page.waitForFunction(()=>document.getElementById('ag-pulse-status-bar').shadowRoot.getElementById('tps').textContent==='200.0');
  await page.keyboard.press('Escape');
- await page.locator('[data-card=context]').click();await page.locator('#card-language-zh').click();await page.waitForTimeout(150);assert.equal((await state()).lang,'zh-CN');assert.equal(await page.locator('#transcript-details').count(),0);await page.keyboard.press('Escape');
+ await page.locator('[data-card=context]').click();
+ await page.locator('#context-card [data-language-picker]').click();
+ await page.locator('[data-language-menu]:popover-open [data-language="zh-CN"]').click();
+ await page.waitForFunction(()=>testPreferences.language==='zh-CN'&&document.getElementById('ag-pulse-status-bar')?.lang==='zh-CN');
+ assert.equal(await page.locator('#context-card [data-language-label]').textContent(),'简体中文');
+ assert.equal(await page.locator('#transcript-details').count(),0);await page.keyboard.press('Escape');
  await page.evaluate(quality=>{testQuality=quality;},quality);
  await page.waitForFunction(()=>document.getElementById('ag-pulse-status-bar').shadowRoot.getElementById('latest-rate').textContent==='缓冲突发');
  await page.locator('[data-card=speed]').click();assert.equal(await page.locator('#rate-note').count(),0);assert.equal(await page.locator('#latest-rate').textContent(),'缓冲突发');

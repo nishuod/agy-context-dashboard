@@ -340,7 +340,10 @@ try {
       assert.equal(foreground,mode==='light'?'rgb(32, 38, 49)':'rgb(225, 227, 231)');
       await host.locator(`#${card}-card`).screenshot({path:join(output,`${mode}-${card}.png`)});
     }
-    await contextChip.hover();await host.locator('#card-language-zh').click();
+    await contextChip.hover();await host.locator('#context-card [data-language-picker]').click();
+    await host.locator('[data-language-menu]:popover-open [data-language="zh-CN"]').click();
+    await page.waitForFunction(async()=>((await(await fetch('/api/preferences')).json()).language==='zh-CN'));
+    assert.equal(await host.locator('#context-card [data-language-label]').textContent(),'简体中文');
     assert.match(await host.locator('#context-summary').textContent(),/44%/);
     await page.screenshot({path:join(output,`${mode}-inline.png`)});
     await quotaChip.hover();await host.locator('#quota-card').waitFor({state:'visible'});

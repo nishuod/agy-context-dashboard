@@ -30,8 +30,11 @@ An independent language choice can be saved in the command:
 python manage.py install-cli --language zh-CN
 python manage.py install-cli --language zh-TW
 python manage.py install-cli --language en
+python manage.py install-cli --language tr
 python manage.py install-cli --show-model --hide-claude
 ```
+
+Accepted `--language` values: `en`, `zh-CN`, `zh-TW`, `fr`, `ja`, `ko`, `de`, `es`, `ru`, `vi`, `pt-BR`, `tr`.
 
 `--show-model` and `--hide-claude` can also be passed with `python manage.py install --with-cli`.
 
@@ -100,6 +103,7 @@ python manage.py install-cli
 # 或单独固定中文
 python manage.py install-cli --language zh-CN
 python manage.py install-cli --language zh-TW
+# 可选语言：en zh-CN zh-TW fr ja ko de es ru vi pt-BR tr
 # 也可在安装或同步时固定 --show-model / --hide-claude（同样适用于 install --with-cli）
 python manage.py install-cli --show-model --hide-claude
 python manage.py status-cli

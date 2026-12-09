@@ -55,6 +55,14 @@ function createMinimalDom() {
         },
       };
     }
+    get ownerDocument() { return doc; }
+    getBoundingClientRect() { return { left: 0, top: 0, right: 800, bottom: 600, width: 800, height: 600 }; }
+    matches(selector) { return selector === ':popover-open' ? Boolean(this.popoverOpen) : matchAttr(this, selector); }
+    showPopover() { this.popoverOpen = true; }
+    hidePopover() { this.popoverOpen = false; }
+    focus() { doc.activeElement = this; }
+    scrollIntoView() {}
+    append(...nodes) { for (const node of nodes) this.appendChild(node); }
     get isConnected() {
       for (let cur = this; cur; cur = cur.parentNode) if (cur === doc.documentElement) return true;
       return false;
@@ -184,9 +192,38 @@ function createMinimalDom() {
     createElementNS: (_ns, tag) => new El(tag),
     getElementById: id => root.querySelector(`[id="${id}"]`),
     querySelector: sel => root.querySelector(sel),
+    addEventListener: (...args) => root.addEventListener(...args),
+    removeEventListener: (...args) => root.removeEventListener(...args),
   };
+  const windowEvents = new El('window');
+  const win = {
+    top: null, innerWidth: 1024, innerHeight: 768,
+    addEventListener: (...args) => windowEvents.addEventListener(...args),
+    removeEventListener: (...args) => windowEvents.removeEventListener(...args),
+  };
+  doc.defaultView = win;
 
-  return { doc, win: { top: null }, MO, El };
+  return { doc, win, MO, El };
+}
+
+function mountSettingsFixture(t, options = {}) {
+  const dom = createMinimalDom();
+  const { doc, win, MO, El } = dom;
+  win.top = win;
+  const shell = new El('div'), nav = new El('nav'), content = new El('div');
+  nav.setAttribute('role', 'navigation');
+  nav.setAttribute('data-testid', 'sidebar-navigation-items');
+  const nativeLink = new El('a');
+  nativeLink.setAttribute('href', '/customizations');
+  nav.append(nativeLink);
+  shell.append(nav, content);
+  doc.body.append(shell);
+  const ctrls = makeControllers();
+  const hs = createHostSettings({ ...ctrls, ...options, document: doc, window: win, MutationObserver: MO });
+  t.after(() => { hs.dispose(); ctrls.dispose(); });
+  nav.querySelector('[data-ag-pulse-settings-nav="true"]').click();
+  const panel = content.querySelector('[data-ag-pulse-settings-panel="true"]');
+  return { ...dom, ctrls, hs, panel, nativeLink };
 }
 
 function makeControllers() {
@@ -1391,4 +1428,109 @@ test('host-settings bridges shared preferences bidirectionally with trusted Remo
   win.dispatchEvent({ type: 'message', source: dashFrameWin, data: { type: 'ag-pulse-panel-ready' } });
   assert.equal(dashMessages.length, 2);
   assert.equal(dashMessages[1].preferences.hostUiLocalization, true);
+
+  for (const { code } of ctrls.language.languages) {
+    win.dispatchEvent({ type: 'message', source: dashFrameWin, data: { type: 'ag-pulse-preferences-updated', patch: { language: code } } });
+    assert.equal(receivedPatches.at(-1).language, code);
+    assert.equal(remoteSidecarMessages.at(-1).preferences.language, code);
+  }
+  const acceptedCount = receivedPatches.length;
+  for (const language of ['xx', 'fr-FR', '', null]) {
+    win.dispatchEvent({ type: 'message', source: dashFrameWin, data: { type: 'ag-pulse-preferences-updated', patch: { language } } });
+  }
+  assert.equal(receivedPatches.length, acceptedCount, 'unregistered language codes must be discarded at the bridge');
 });
+
+test('host language picker supports all twelve native names, keyboard focus, rerenders, warnings and disposal', async t => {
+  const { doc, panel, hs, ctrls, nativeLink } = mountSettingsFixture(t);
+  const trigger = () => panel.querySelector('[data-language-picker]');
+  const menu = () => panel.querySelector('[role="menu"]');
+  const key = (target, value) => {
+    const event = { key: value, composedPath: () => [target, menu(), panel], preventDefault() {}, stopImmediatePropagation() {} };
+    for (const listener of doc.documentElement.listeners.get('keydown:true') || []) listener(event);
+  };
+  assert.equal(ctrls.language.languages.length, 12);
+  assert.equal(trigger().parentElement.querySelector('.hs-row-title').textContent, ctrls.language.t('dashboardLanguage'));
+  assert.equal(panel.querySelectorAll('[data-language-picker]').length, 1);
+  assert.equal(menu().dataset.languageMenu, '');
+  const listenerCount = (doc.documentElement.listeners.get('keydown:true') || []).length;
+  const oldButton = trigger();
+  oldButton.click();
+  assert.equal(menu().matches(':popover-open'), true);
+  key(doc.activeElement, 'End');
+  assert.equal(doc.activeElement.dataset.language, 'tr');
+  key(doc.activeElement, 'Home');
+  assert.equal(doc.activeElement.dataset.language, ctrls.language.languages[0].code);
+  key(doc.activeElement, 'Escape');
+  assert.equal(menu().matches(':popover-open'), false);
+  assert.equal(doc.activeElement, oldButton);
+  hs.sync();
+  assert.equal(trigger(), oldButton, 'unchanged sync must not rebuild the picker');
+
+  for (const { code, name } of ctrls.language.languages) {
+    const oldMenu = menu();
+    trigger().click();
+    assert.equal(menu().children.length, 12);
+    menu().children.find(item => item.dataset.language === code).click();
+    await new Promise(resolve => setImmediate(resolve));
+    hs.sync();
+    assert.equal(ctrls.language.language, code);
+    assert.equal(trigger().children[0].textContent, name);
+    assert.equal(menu().children.filter(item => item.getAttribute('aria-checked') === 'true').length, 1);
+    assert.equal(menu().children.find(item => item.dataset.language === code).getAttribute('aria-checked'), 'true');
+    assert.equal(panel.querySelectorAll('[role="menu"]').length, 1);
+    assert.equal(doc.activeElement, trigger(), 'replaced settings trigger must retain keyboard focus');
+    assert.equal((doc.documentElement.listeners.get('keydown:true') || []).length, listenerCount);
+    if (oldMenu !== menu()) assert.equal(oldMenu.isConnected, false);
+  }
+
+  trigger().click();
+  nativeLink.click();
+  assert.equal(menu().matches(':popover-open'), false, 'leaving host settings closes its portaled menu');
+  hs.dispose();
+  assert.equal((doc.documentElement.listeners.get('keydown:true') || []).length, 0);
+  assert.equal((doc.documentElement.listeners.get('pointerdown:true') || []).length, 0);
+  assert.equal((doc.documentElement.listeners.get('scroll:true') || []).length, 0);
+});
+
+test('host language save failures retain warning text and localized settings label', t => {
+  const language = createDashboardI18n('fr');
+  const preferences = { error: true, choose() {} };
+  const { panel } = mountSettingsFixture(t, { language, preferences });
+  const button = panel.querySelector('[id="host-settings-language-picker"]');
+  assert.equal(button.getAttribute('data-save-failed'), 'true');
+  assert.equal(button.title, language.t('languageSaveFailed'));
+  assert.equal(button.getAttribute('aria-label'), language.t('dashboardLanguage'));
+  assert.equal(panel.querySelector('[id="host-settings-save-note"]').textContent, language.t('languageSaveFailed'));
+});
+
+test('host account dates and relative ages use each registered locale, including invalid and recent timestamps', async t => {
+  const now = Date.parse('2026-06-10T12:00:00Z');
+  t.mock.method(Date, 'now', () => now);
+  const addedAt = '2026-02-15T12:00:00Z';
+  const ages = [[5, 'minute'], [2, 'hour'], [2, 'day']];
+  const units = { minute: 60000, hour: 3600000, day: 86400000 };
+  const accounts = ages.map(([value, unit], i) => ({ id: String(i), maskedLabel: 'Account', addedAt, quotaUpdatedAt: new Date(now - value * units[unit]).toISOString(), groups: [{ name: 'Gemini' }] }));
+  accounts.push({ id: 'recent', maskedLabel: 'Recent', addedAt: 'invalid', quotaUpdatedAt: new Date(now + 60000).toISOString(), groups: [{ name: 'Gemini' }] });
+  accounts.push({ id: 'invalid', maskedLabel: 'Invalid', addedAt: 'invalid', quotaUpdatedAt: 'invalid', groups: [{ name: 'Gemini' }] });
+  const { panel, ctrls, hs } = mountSettingsFixture(t, { accountSwitcher: { enabled: true }, accounts: async () => ({ supported: true, accounts }) });
+  await new Promise(resolve => setImmediate(resolve));
+  for (const { code, locale } of ctrls.language.languages) {
+    ctrls.language.setLanguage(code);
+    hs.sync();
+    assert.equal(docNavLabel(panel.ownerDocument), `agy ${ctrls.language.t('workspaceTabDashboard')}`);
+    for (const [i, [value, unit]] of ages.entries()) {
+      const row = panel.querySelector(`[data-account-row="${i}"]`);
+      const date = new Intl.DateTimeFormat(locale, { month: 'short', day: 'numeric' }).format(new Date(addedAt));
+      const age = new Intl.RelativeTimeFormat(locale, { style: 'short' }).format(-value, unit);
+      assert.equal(row.querySelector('.hs-acc-sub').textContent, ctrls.language.t('accountsAddedDate', { date }), code);
+      assert.equal(row.querySelector('.hs-acc-qmeta').textContent, ctrls.language.t('accountsQuotaCachedAge', { age }), code);
+    }
+    const recent = panel.querySelector('[data-account-row="recent"]');
+    assert.equal(recent.querySelector('.hs-acc-sub'), null);
+    assert.equal(recent.querySelector('.hs-acc-qmeta').textContent, ctrls.language.t('accountsQuotaCachedAge', { age: ctrls.language.t('accountsQuotaJustNow') }));
+    assert.equal(panel.querySelector('[data-account-row="invalid"]').querySelector('.hs-acc-qmeta'), null);
+  }
+});
+
+function docNavLabel(doc) { return doc.querySelector('.ag-pulse-sidebar-nav-label').textContent; }

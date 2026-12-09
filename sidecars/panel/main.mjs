@@ -16,6 +16,7 @@ import { RuntimeUi, makeRendererSource } from '../../compat/runtime-ui.mjs';
 import { agentExecutables, isRemoteHeadlessHost, platformPaths } from '../../compat/platform.mjs';
 import { inspectHostArchive, inspectDesktopLaunch, ensureDesktopLaunchConfig } from '../../compat/launch-config.mjs';
 import { PreferencesStore } from '../../compat/preferences.mjs';
+import createI18n from '../../compat/i18n.cjs';
 import { SidecarOwner } from '../../compat/sidecar-owner.mjs';
 import { readHostTheme } from '../../compat/host-theme.mjs';
 import { readHostOrchestrator } from '../../compat/host-orchestrator.mjs';
@@ -36,6 +37,7 @@ import {
   normalizeRendererTrajectory,
 } from '../../compat/remote-ssh.mjs';
 
+const { isLanguage } = createI18n();
 const HERE = dirname(fileURLToPath(import.meta.url));
 // The host starts this sidecar in sidecars/panel. Windows holds the process's
 // current directory open; release that handle before an update renames sidecars.
@@ -581,7 +583,7 @@ if (process.env.ANTIGRAVITY_SIDECAR_WEB_PORT) {
       sourceConversationId: data?.conversationId || null,
       goal: typeof data?.goal === 'string' ? data.goal : '',
       model: typeof data?.model === 'string' ? data.model : '',
-      locale: ['en', 'zh-CN', 'zh-TW'].includes(data?.locale) ? data.locale : 'en',
+      locale: isLanguage(data?.locale) ? data.locale : 'en',
       useSkill,
     });
   }, 'POST');
@@ -667,7 +669,7 @@ if (process.env.ANTIGRAVITY_SIDECAR_WEB_PORT) {
             sourceConversationId: data?.conversationId || null,
             goal: typeof data?.goal === 'string' ? data.goal : '',
             model: typeof data?.model === 'string' ? data.model : '',
-            locale: ['en', 'zh-CN', 'zh-TW'].includes(data?.locale) ? data.locale : 'en',
+            locale: isLanguage(data?.locale) ? data.locale : 'en',
             useSkill,
           });
           res.end(JSON.stringify(result));

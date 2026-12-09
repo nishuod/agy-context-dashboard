@@ -66,7 +66,7 @@ const BRIDGE_BAR_COLOR_KEYS=['speed','token','quota','context','cacheHit','cache
 const extractBridgeablePreferences=(raw)=>{
   if(!raw||typeof raw!=='object'||Array.isArray(raw))return {};
   const out={};
-  if(['en','zh-CN','zh-TW'].includes(raw.language))out.language=raw.language;
+  if(language.isLanguage(raw.language))out.language=raw.language;
   if(['minimal','bolt'].includes(raw.speedStyle))out.speedStyle=raw.speedStyle;
   if(['both','auto','compact','weekly'].includes(raw.quotaDisplay))out.quotaDisplay=raw.quotaDisplay;
   if(typeof raw.hostUiLocalization==='boolean')out.hostUiLocalization=raw.hostUiLocalization;
@@ -894,11 +894,10 @@ function formatRelativeAge(iso, now = Date.now()) {
   const ms = typeof iso === 'string' ? Date.parse(iso) : NaN;
   if (!Number.isFinite(ms)) return '—';
   const diffMin = Math.max(0, Math.floor((now - ms) / 60000));
-  if (diffMin < 1) return '<1m';
-  if (diffMin < 60) return `${diffMin}m`;
-  const hrs = Math.floor(diffMin / 60);
-  if (hrs < 48) return `${hrs}h`;
-  return `${Math.floor(hrs / 24)}d`;
+  const unit = diffMin < 60 ? 'minute' : diffMin < 2880 ? 'hour' : 'day';
+  const value = diffMin < 60 ? Math.max(1, diffMin) : Math.floor(diffMin / (unit === 'hour' ? 60 : 1440));
+  const age = new Intl.NumberFormat(language.locale, { style: 'unit', unit, unitDisplay: 'narrow' }).format(value);
+  return diffMin < 1 ? `<${age}` : age;
 }
 
 function renderAccountQuotas(account, accountQuotas, now) {
@@ -3073,8 +3072,8 @@ function render() {
   text('speed-times', speed ? `${language.elapsed(speed.modelSeconds)} / ${language.elapsed(speed.toolSeconds)}` : '—');
   if ($('speed-times')?.parentElement) $('speed-times').parentElement.title = speed ? `${t('modelTime')}: ${language.elapsed(speed.modelSeconds)} · ${t('toolTime')}: ${language.elapsed(speed.toolSeconds)}` : '';
   const ttftP50 = speed?.ttftMedianSeconds ?? speed?.ttftSeconds, ttftLast = speed?.latestTtftSeconds;
-  const ttftUnit = language.language === 'en' ? 's' : ' 秒';
-  const ttftLastText = isFiniteRate(ttftLast) ? (ttftLast < 60 ? `${ttftLast >= 10 ? ttftLast.toFixed(1) : ttftLast.toFixed(2)}${ttftUnit}` : language.elapsed(ttftLast)) : '';
+  const ttftDigits = ttftLast >= 10 ? 1 : 2;
+  const ttftLastText = isFiniteRate(ttftLast) ? (ttftLast < 60 ? new Intl.NumberFormat(language.locale, { style: 'unit', unit: 'second', unitDisplay: 'narrow', minimumFractionDigits: ttftDigits, maximumFractionDigits: ttftDigits }).format(ttftLast) : language.elapsed(ttftLast)) : '';
   $('ttft').textContent = language.elapsed(ttftP50);
   text('ttft-latest', ttftLastText ? ` / ${ttftLastText}` : '');
   setTip($('ttft-cell'), t('ttftBasis', { p50: language.elapsed(ttftP50), latest: language.elapsed(ttftLast) }));
@@ -3492,7 +3491,7 @@ function render() {
   renderUsageSummary(snapshot.usage||null);
   usageDashboard?.update(snapshot.usage||null);
   $('connection-dot').title = t(snapshot.connection === 'live'?'live':snapshot.connection === 'stale'?'stale':'offline');
-  const timestamp = snapshot.quotaUpdatedAt ? new Date(snapshot.quotaUpdatedAt).toLocaleTimeString(language.language,{hour12:false}) : null;
+  const timestamp = snapshot.quotaUpdatedAt ? new Date(snapshot.quotaUpdatedAt).toLocaleTimeString(language.locale,{hour12:false}) : null;
   $('health-note').textContent = (collectionProcessing?t('collectionProcessingReason'):collectionLimited?t(snapshot.collection?.reason?'collectionBackgroundFailed':'collectionReason'):language.errorMessage(snapshot.error||snapshot.sessionError)) || (timestamp ? t('health',{time:timestamp}) : t('firstUpdate'));
   $('health-note').classList.toggle('warning', snapshot.connection !== 'live' || !!snapshot.sessionError || collectionLimited);
   renderIntegrationNote();

@@ -28,7 +28,7 @@ The standalone IDE extension stores its own copy in its own data directory; ask 
 
 | Key | Values | Meaning |
 | --- | --- | --- |
-| `language` | `"en"`, `"zh-CN"`, `"zh-TW"` | Dashboard language |
+| `language` | `"en"`, `"zh-CN"`, `"zh-TW"`, `"fr"`, `"ja"`, `"ko"`, `"de"`, `"es"`, `"ru"`, `"vi"`, `"pt-BR"`, `"tr"` | Dashboard language |
 | `hostUiLocalization` | `true`, `false` | Simplified Chinese overlay for the host UI |
 | `barPlacement` | `"inline"`, `"footer"`, `"topbar"` | Status bar position |
 | `barVisualStyle` | `"pill"`, `"classic"` | Status bar visual style |

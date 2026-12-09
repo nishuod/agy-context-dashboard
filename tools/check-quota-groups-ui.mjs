@@ -9,7 +9,9 @@ import {createRequire} from 'node:module';
 import {panelPageSource,panelAppSource} from '../sidecars/panel/panel-source.mjs';
 import {trajectoryMetrics} from '../sidecars/panel/metrics.mjs';
 const repo=join(dirname(fileURLToPath(import.meta.url)),'..');
-const preview=process.argv.includes('--preview'),createTheme=createRequire(import.meta.url)('../compat/theme.cjs');
+const require=createRequire(import.meta.url);
+const preview=process.argv.includes('--preview'),createTheme=require('../compat/theme.cjs');
+const {isLanguage}=require('../compat/i18n.cjs')();
 const sources=await Promise.all(['i18n.cjs','theme.cjs','inline-widget.cjs'].map(name=>readFile(join(repo,'compat',name),'utf8')));
 const extract=s=>s.slice(s.indexOf('module.exports = ')+17).trim().replace(/;$/,'');
 const ideSurface=extract(await readFile(join(repo,'ide/surface.cjs'),'utf8'));
@@ -24,7 +26,7 @@ const server=createServer(async(req,res)=>{
  if(path==='/api/metrics'||path==='/api/preferences'){
   if(path==='/api/preferences'&&req.method==='POST'){
    let body='';for await(const chunk of req){body+=chunk;if(body.length>4096){res.writeHead(413);res.end();return;}}
-   try{const value=JSON.parse(body);if(['en','zh-CN','zh-TW'].includes(value.language))prefs={...prefs,language:value.language,revision:prefs.revision+1};}catch{res.writeHead(400);res.end();return;}
+   try{const value=JSON.parse(body);if(isLanguage(value.language))prefs={...prefs,language:value.language,revision:prefs.revision+1};}catch{res.writeHead(400);res.end();return;}
   }
   res.setHeader('Content-Type','application/json');res.end(JSON.stringify(path==='/api/metrics'?sample():prefs));return;
  }
