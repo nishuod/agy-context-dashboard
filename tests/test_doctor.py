@@ -21,6 +21,15 @@ import time
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
+
+
+def _source_version():
+    """Default installed CLI version must track package.json, otherwise cli.stale warns after every release."""
+    try:
+        return json.loads((ROOT / 'package.json').read_text(encoding='utf-8'))['version']
+    except (OSError, ValueError, KeyError):
+        return '0.0.0'
+
 FIELDS = ('id', 'group', 'scope', 'title', 'status', 'severity', 'evidence', 'message', 'remediation')
 GROUPS = {'runtime', 'install', 'sidecar', 'fs', 'update', 'cli', 'ide', 'platform', 'release', 'dev'}
 SCOPES = {'core', 'desktop', 'cli', 'update', 'ide', 'release', 'dev'}
@@ -63,7 +72,7 @@ def _write(path, text):
 def build_home(root, *, platform='win32', installed=True, enabled=True, config_raw=None,
                sidecar_command='node', health_state='mounted', health_age=2.0, record_pid=ALIVE_PID,
                preferences_extra=None, mixed_source=False, shadow_dir=False, transaction_age=None,
-               cli_installed=False, cli_version='1.0.19', home_name='home', record=True,
+               cli_installed=False, cli_version=None, home_name='home', record=True,
                app_asar=None, write_app=True):
     """Create a fixture profile and return (home, env, path-map)."""
     home = Path(root) / home_name
@@ -120,7 +129,7 @@ def build_home(root, *, platform='win32', installed=True, enabled=True, config_r
         with contextlib.redirect_stdout(buffer):
             lifecycle.install(str(ROOT), str(home))
         base, settings, cli_root, backup = lifecycle.paths(home)
-        _write(Path(cli_root) / 'installation.json', json.dumps({'version': cli_version}))
+        _write(Path(cli_root) / 'installation.json', json.dumps({'version': cli_version or _source_version()}))
         map_['cliBase'] = Path(base)
         map_['cliRoot'] = Path(cli_root)
         map_['cliSettings'] = Path(settings)
@@ -682,7 +691,7 @@ class DoctorFileSystemScenarioTests(Fixture):
     def test_preferences_with_real_store_keys_and_valid_language_pass(self):
         rows, _map = scenario(self.root, 'prefs-ok', home_kwargs={'preferences_extra': {
             'barOrder': ['speed', 'cache'], 'barHidden': ['quota'], 'themeMode': 'dark',
-            'activityMiniGame': 'snake', 'usageScope': 'week', 'thinkingLoader': 'matrix'}})
+            'usageScope': 'week', 'stripMode': 'compact'}})
         self.assertEqual(rows['fs.preferences']['status'], 'pass', rows['fs.preferences']['evidence'])
 
     def test_preferences_with_unknown_language_warns(self):
