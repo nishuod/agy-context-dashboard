@@ -989,7 +989,7 @@ def _shadow_plugin_dirs(ctx):
         if not ctx.exists(entry):
             continue
         try:
-            if not entry.is_dir():
+            if not entry.is_dir(follow_symlinks=True):
                 continue
         except OSError:
             continue
