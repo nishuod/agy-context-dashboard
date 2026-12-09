@@ -6,9 +6,7 @@ import { homedir } from 'node:os';
 import { platformPaths } from './platform.mjs';
 import { createHash } from 'node:crypto';
 import { sanitizeRemoteHost, buildRendererTrajectoryProbe } from './remote-ssh.mjs';
-import createI18n from './i18n.cjs';
 
-const { isLanguage } = createI18n();
 
 const LOOPBACK = new Set(['127.0.0.1', 'localhost', '[::1]']);
 const GUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;

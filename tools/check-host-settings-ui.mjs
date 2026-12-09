@@ -402,10 +402,11 @@ try {
   assert.equal(await panel.locator('[data-quota-forecast-choice]').count(), 0);
   const beforeScrollTop = await panel.locator('.hs-settings-scroll').evaluate(el => { el.scrollTop = 260; return el.scrollTop; });
   assert.ok(beforeScrollTop > 100, `expected settings scroll container to scroll (${beforeScrollTop})`);
-  await accountsSec.locator('[data-account-switcher-choice="true"]').click();
+  await panel.locator('[data-live-sessions-choice="false"]').click();
+  await panel.locator('[data-live-sessions-choice="false"][aria-pressed="true"]').waitFor();
   const afterScrollTop = await panel.locator('.hs-settings-scroll').evaluate(el => el.scrollTop);
   assert.ok(afterScrollTop > 100, `expected settings scrollTop to stay near ${beforeScrollTop}, got ${afterScrollTop}`);
-  await accountsSec.locator('[data-account-switcher-choice="false"]').click();
+  await panel.locator('[data-live-sessions-choice="true"]').click();
 
   // Switch back to Customizations link -> native workspace restores cleanly, our panel hides
   await page.locator('a[href="/customizations"]').click();

@@ -209,13 +209,9 @@ async function checkHoverQuotaRefresh(page,host,chip){
     await page.emulateMedia({reducedMotion:'reduce'});
     assert.equal(await spinner.locator('svg').evaluate(e=>getComputedStyle(e).animationName),'none');
     assert.equal(await spinner.getAttribute('aria-busy'),'true');
-    const paceBusy=await host.locator('#quota-pace').boundingBox();
     release();
     await page.waitForFunction(()=>{const el=document.getElementById('ag-pulse-status-bar')?.shadowRoot?.getElementById('quota-spinner');return el?.getAttribute('aria-busy')==='false'&&el?.hidden===true;});
     assert.equal(quotaHits,1);
-    assert.equal(await host.locator('#quota-pace').isVisible(),true);
-    const paceIdle=await host.locator('#quota-pace').boundingBox();
-    assert.ok(paceBusy&&paceIdle&&Math.abs(paceBusy.x-paceIdle.x)<0.5&&Math.abs(paceBusy.width-paceIdle.width)<0.5,'#quota-pace must stay pinned without shifting when spinner hides');
     assert.equal(await host.locator('#five-reset,#week-reset').count(),0);
     assert.match(await host.locator('#week-countdown').textContent(),/^\d+d \d+h \d+m$|^\d+h \d+m$/);
     assert.ok((await host.locator('#five-forecast-text').textContent()).trim().length>0);

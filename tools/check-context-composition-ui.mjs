@@ -74,7 +74,6 @@ window.testTokenBaseBroken=false;
 window.testTokenBaseFetched=false;
 window.testContextFractionOverride=null;
 window.testRequests=[];
-window.testHandoffPrompts=[];
 const samples=${JSON.stringify({ [cidA]: sampleA, [cidB]: sampleB })};
 const tokenBase=${JSON.stringify(tokenBase)};
 const attach=(comp)=>{
@@ -474,6 +473,7 @@ try {
   assert.equal(await page.locator('#ag-pulse-status-bar').locator('#context-handoff-btn').count(), 0);
   assert.equal(await page.locator('#ag-pulse-status-bar').locator('#handoff-popover').count(), 0);
   assert.equal(await page.locator('#ag-pulse-status-bar').locator('#context-waterline-tip').count(), 0);
+  await page.locator('#ag-pulse-status-bar').locator('[data-card="context"]').click();
   await page.locator('#ag-pulse-status-bar').locator('#pulse-settings-toggle').click();
   assert.equal(await page.locator('#ag-pulse-status-bar').locator('[data-handoff-choice]').count(), 0);
   assert.equal(await page.locator('#ag-pulse-status-bar').locator('[data-handoff-skill-choice]').count(), 0);
