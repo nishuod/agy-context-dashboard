@@ -26,7 +26,7 @@ Automation is intentionally narrower on ordinary branches:
 
 - `Verify` (`.github/workflows/ci.yml`) runs only for pushes or pull requests targeting `main`, plus manual `workflow_dispatch` runs. Pushes and PRs for `dev` or topic branches do not receive this branch verification, so local verification evidence matters. The manual Windows leg is broader than the normal Ubuntu leg, and the three-platform browser/release matrix belongs to the tag-driven release workflow.
 - `Release` (`.github/workflows/release.yml`) is tag-driven. Release tags are cut on `main` after the maintainer merges `dev` into `main`. Manual dispatch can verify, but the publish job only runs for a pushed `v*` tag.
-- `Official host resources` (`.github/workflows/host-resources.yml`) is a narrow host-compatibility exception: it runs for `main` pushes, for pull requests regardless of target branch, and as part of release verification. Do not mistake it for the full CI/CD suite.
+- `Official host resources` (`.github/workflows/host-resources.yml`) is a narrow host-compatibility exception configured for `main` pushes, pull requests regardless of target branch, and release verification through `workflow_call`. Workflow enablement is an operational setting, so check the Actions state before relying on a direct trigger. Do not mistake it for the full CI/CD suite.
 - Direct push/PR triggers for `Verify` and `Official host resources` ignore README-only changes to `README.md`, `README.en.md`, `README.zh-CN.md`, and `ide/README.md`.
 - `Greetings` and `Feishu Notify` are collaboration automation, not verification.
 
