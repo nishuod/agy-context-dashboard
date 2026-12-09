@@ -1,3 +1,13 @@
+> **Contact / 问题联系**：weiyu9484@gmail.com ｜ **中文用户**：无需单独找中文页，访问 [**双语首页（划到下方即中文）**](README.md#readme-zh-cn) 或 [**简体中文独立页**](README.zh-CN.md)
+
+<div align="center">
+
+[![English](https://img.shields.io/badge/Language-English-2563eb?style=for-the-badge)](README.en.md)
+[![简体中文](https://img.shields.io/badge/%E7%AE%80%E4%BD%93%E4%B8%AD%E6%96%87-%E7%AB%8B%E5%8D%B3%E5%88%87%E6%8D%A2-ea580c?style=for-the-badge)](README.zh-CN.md)
+[![Bilingual README](https://img.shields.io/badge/README-English%20%2B%20%E4%B8%AD%E6%96%87-475569?style=for-the-badge)](README.md)
+
+</div>
+
 <div align="center">
 
 <img src="docs/assets/hero.png?v=1.0.1" width="100%" alt="Antigravity Dashboard: speed, cache, quota and context controls beside the input.">
@@ -13,7 +23,7 @@ Keep a minimal pill strip beside the input. Hover for full details, or open the 
 [![Languages](https://img.shields.io/badge/languages-12%20%7C%20English%20%7C%20%E7%AE%80%E4%BD%93%E4%B8%AD%E6%96%87%20%7C%20%E7%B9%81%E9%AB%94%E4%B8%AD%E6%96%87%20%7C%20Fran%C3%A7ais%20%7C%20%E6%97%A5%E6%9C%AC%E8%AA%9E%20%7C%20%ED%95%9C%EA%B5%AD%EC%96%B4%20%7C%20Deutsch%20%7C%20Espa%C3%B1ol%20%7C%20%D0%A0%D1%83%D1%81%D1%81%D0%BA%D0%B8%D0%B9%20%7C%20Ti%E1%BA%BFng%20Vi%E1%BB%87t%20%7C%20Portugu%C3%AAs%20%7C%20T%C3%BCrk%C3%A7e-f2b880?style=flat-square&labelColor=252936)](#docs)
 [![MIT](https://img.shields.io/badge/license-MIT-d4d9e6?style=flat-square&labelColor=252936)](LICENSE)
 
-[Preview](#preview) · [Install](#install) · [IDE](#standalone-ide) · [CLI](#antigravity-cli-status-line) · [Usage](#usage--management) · [Docs](#docs) · [Acknowledgements](#host-ui-chinese-and-acknowledgements) · [FAQ](#compatibility--faq) · [中文](README.md)
+[Preview](#preview) · [Install](#install) · [IDE](#standalone-ide) · [CLI](#antigravity-cli-status-line) · [Usage](#usage--management) · [Docs](#docs) · [Acknowledgements](#host-ui-chinese-and-acknowledgements) · [FAQ](#compatibility--faq) · [**简体中文**](README.zh-CN.md)
 
 </div>
 
