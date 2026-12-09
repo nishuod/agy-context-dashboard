@@ -1,122 +1,122 @@
-# Agent Guide
+# Agent 指南
 
-This file is the concise agent-facing entry point for **AGY Context Dashboard**. Keep it thin: user documentation stays in [README.md](README.md), contributor workflow stays in [CONTRIBUTING.md](CONTRIBUTING.md), and long-form implementation notes stay in [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md). If this file ever disagrees with `package.json` or those documents, stop and surface the conflict instead of guessing.
+本文件是 **AGY Context Dashboard** 面向 Agent 的精简入口。请保持它足够薄：用户文档留在 [README.md](README.md)，贡献流程留在 [CONTRIBUTING.md](CONTRIBUTING.md)，长篇实现说明留在 [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md)。如果本文件与 `package.json` 或上述文档发生冲突，先停下并指出冲突，不要自行猜测。
 
-## Project snapshot
+## 项目快照
 
-AGY Context Dashboard is a dependency-free plugin for Google Antigravity (`agy`). It reports token throughput, cache hit rate, context composition, account quota, session/request history, usage analytics, and optional host UI Chinese localization.
+AGY Context Dashboard 是 Google Antigravity（`agy`）的零第三方依赖插件。它展示 Token 吞吐速度、缓存命中率、上下文构成、账户额度、会话与请求历史、用量分析，以及可选的宿主界面汉化。
 
-The project has three separate user-facing runtime surfaces:
+项目有三个彼此独立的用户侧运行界面：
 
-1. A desktop inline widget mounted beside the Antigravity composer.
-2. A standalone side panel served by a local sidecar.
-3. An IDE adapter and optional CLI status line.
+1. 挂载在 Antigravity 输入框旁的桌面内嵌控件。
+2. 由本地 sidecar 提供服务的独立侧边面板。
+3. IDE 适配器以及可选的 CLI status line。
 
-Use Python 3.10+ for lifecycle tooling and Node.js 20+ for local Node/CLI tooling. CI currently provisions Python 3.11 and Node.js 24.
+生命周期工具使用 Python 3.10+，本地 Node/CLI 工具使用 Node.js 20+。当前 CI 使用 Python 3.11 与 Node.js 24。
 
-## Branch and automation contract
+## 分支与自动化契约
 
-| Branch | Role | Agent rule |
+| 分支 | 作用 | Agent 规则 |
 | --- | --- | --- |
-| `dev` | GitHub default branch and active integration branch | Create topic branches from `origin/dev` and target pull requests at `dev`. |
-| `main` | Stable release branch | Reserved for maintainer release merges from `dev`. Do not target ordinary feature, fix, or documentation PRs at `main`. |
-| `beta` | Maintainer-owned experimental line | Designated for beta-only experiments currently centered on quota forecasting, handoff-to-new-session, and the bundled `agy-handoff` skill. It is not a release branch, not the default base, and not a community PR target. Use it or sync it with `dev` only when a maintainer explicitly asks. |
+| `dev` | GitHub 默认分支与日常集成分支 | 从 `origin/dev` 创建主题分支，并把 PR 目标设为 `dev`。 |
+| `main` | 稳定发版分支 | 只用于维护者从 `dev` 合并发版。普通功能、修复或文档 PR 不要提到 `main`。 |
+| `beta` | 维护者拥有的实验线 | 当前指定用于仅限 beta 的实验，包括额度耗尽预测、移交新会话与内置 `agy-handoff` 技能。它不是发版分支、不是默认目标分支，也不是社区 PR 目标分支。只有维护者明确要求时，才能使用它或与 `dev` 同步。 |
 
-Automation is intentionally narrower on ordinary branches:
+普通分支上的自动化有意保持更窄：
 
-- `Verify` (`.github/workflows/ci.yml`) runs only for pushes or pull requests targeting `main`, plus manual `workflow_dispatch` runs. Pushes and PRs for `dev` or topic branches do not receive this branch verification, so local verification evidence matters. The manual Windows leg is broader than the normal Ubuntu leg, and the three-platform browser/release matrix belongs to the tag-driven release workflow.
-- `Release` (`.github/workflows/release.yml`) is tag-driven. Release tags are cut on `main` after the maintainer merges `dev` into `main`. Manual dispatch can verify, but the publish job only runs for a pushed `v*` tag.
-- `Official host resources` (`.github/workflows/host-resources.yml`) is a narrow host-compatibility exception configured for `main` pushes, pull requests regardless of target branch, and release verification through `workflow_call`. Workflow enablement is an operational setting, so check the Actions state before relying on a direct trigger. Do not mistake it for the full CI/CD suite.
-- Direct push/PR triggers for `Verify` and `Official host resources` ignore README-only changes to `README.md`, `README.en.md`, `README.zh-CN.md`, and `ide/README.md`.
-- `Greetings` and `Feishu Notify` are collaboration automation, not verification.
+- `Verify`（`.github/workflows/ci.yml`）只在目标为 `main` 的 push 或 PR 上运行，也可手动 `workflow_dispatch`。`dev` 或主题分支的推送和 PR 不会获得这套分支验证，因此本地验证证据很重要。手动触发时的 Windows 任务比普通 Ubuntu 任务覆盖更广，三平台浏览器与发版矩阵属于 tag 驱动的发版工作流。
+- `Release`（`.github/workflows/release.yml`）由 tag 驱动。维护者把 `dev` 合入 `main` 后，在 `main` 上切 release tag。手动触发可以验证，但 publish 任务只在推送 `v*` tag 时运行。
+- `Official host resources`（`.github/workflows/host-resources.yml`）是一个范围很窄的宿主机资源兼容例外，配置为在 `main` push、任意目标分支的 PR，以及 `Release` 工作流的 `workflow_call` 中运行。工作流是否启用属于运行时配置，依赖直接触发前先检查 Actions 状态。不要把它误当成完整 CI/CD 套件。
+- `Verify` 与 `Official host resources` 的直接 push/PR 触发会忽略只改 `README.md`、`README.en.md`、`README.zh-CN.md` 和 `ide/README.md` 的变更。
+- `Greetings` 与 `Feishu Notify` 是协作自动化，不是验证。
 
-## Hard rules
+## 硬规则
 
-1. Target `dev` unless the maintainer explicitly gives another base branch.
-2. Do not add third-party npm or pip dependencies. Playwright is optional verification tooling only and must not become a package dependency.
-3. Never commit or package Antigravity binaries, SDK sources, host backups, account credentials, session transcripts, or logs.
-4. Do not loosen the packaging exclusions, allowlists, memory/time budgets, or data minimization rules asserted by `tests/` and `sidecars/panel/tests/`.
-5. Keep renderer data sanitized. Front-end surfaces receive numbers, state, model names, and allowlisted metadata, not credentials or conversation bodies.
-6. Do not weaken host CSP or Trusted Types. Fixed templates and the surface adapter boundary are part of the security model.
-7. Automated tests must not operate on the user's real installed App, account data, or live conversation data. Python lifecycle tests use temporary directories. Explicit live manual checks are separate evidence and must stay opt-in.
-8. Make surgical changes. Do not rewrite unrelated UI, documentation, or workflow prose while implementing a focused fix.
+1. 除非维护者明确指定其他目标分支，否则目标分支一律是 `dev`。
+2. 不新增第三方 npm 或 pip 依赖。Playwright 只是可选验证工具，绝不能成为包依赖。
+3. 绝不提交或打包 Antigravity 二进制、SDK 源码、宿主备份、账户凭据、会话正文或日志。
+4. 不放宽 `tests/` 与 `sidecars/panel/tests/` 已断言的打包排除、白名单、内存或时间预算、数据最小化规则。
+5. 保持渲染进程数据脱敏。前端界面只接收数值、状态、模型名和白名单内的元数据，不接收凭据或会话正文。
+6. 不削弱宿主 CSP 或 Trusted Types。固定模板和 surface 适配器边界是安全模型的一部分。
+7. 自动化测试不得操作用户真实安装的 App、账户数据或在线会话数据。Python 生命周期测试使用临时目录。显式实机手动检查属于另一类证据，必须保持显式选择启用。
+8. 做外科手术式改动。实现聚焦修复时，不顺手重写无关 UI、文档或工作流文本。
 
-## Commands
+## 命令
 
-`package.json` is the source of truth for these commands. Update this table in the same pull request if scripts change.
+`package.json` 是这些命令的唯一事实源。如果 scripts 变化，必须在同一个 PR 中更新这张表。
 
-| Command | What it covers |
+| 命令 | 覆盖内容 |
 | --- | --- |
-| `npm test` | Locale embedding check, then Node tests for `sidecars/panel/tests/*.test.mjs` and `cli/tests/*.test.mjs`. |
-| `npm run test:lifecycle` | Python lifecycle, packaging, update, platform, IDE helper, and release tests under `tests/`. |
-| `npm run test:ui` | Seventeen shared browser UI regression checks for theme, localization, layout, hover, subagents, collection state, cold start, widget lifecycle, language persistence, token usage, updates, context composition, and host settings. |
-| `npm run test:ide` | IDE Node tests plus the IDE UI and webview-surface checks. |
-| `npm run test:usage-ui` | Usage dashboard browser checks for desktop and IDE plus usage performance and task-usage checks. |
-| `npm run test:panel-ui` | Side-panel browser checks for panel layout, quota groups, context insights, multi-agent display, and bar customization. |
-| `npm run test:update-process` | Update-process checks for normal, junction, physical-target, and runtime-data cases. |
-| `npm run package` | Builds the desktop/CLI release ZIP through `python manage.py package`. |
-| `npm run release:prep` | Runs `python tools/prepare-release.py`; maintainers usually pass an explicit version as documented in `CONTRIBUTING.md`. |
-| `npm run preview:cli` | Previews the CLI status line without installing it. |
-| `npm run preview:motion` | Opens the density/motion browser preview. |
+| `npm test` | 先检查语言包嵌入是否同步，再运行 `sidecars/panel/tests/*.test.mjs` 与 `cli/tests/*.test.mjs` 的 Node 测试。 |
+| `npm run test:lifecycle` | 运行 `tests/` 下的 Python 生命周期、打包、更新、平台、IDE 辅助工具与发版测试。 |
+| `npm run test:ui` | 运行 17 个共享浏览器 UI 回归检查，覆盖主题、本地化、布局、悬停、子代理、采集状态、冷启动、控件生命周期、语言持久化、Token 用量、更新、上下文构成与宿主设置。 |
+| `npm run test:ide` | 运行 IDE Node 测试，外加 IDE UI 与 webview-surface 检查。 |
+| `npm run test:usage-ui` | 运行桌面与 IDE 的用量面板浏览器检查，以及用量性能和任务用量检查。 |
+| `npm run test:panel-ui` | 运行侧边面板浏览器检查，覆盖面板布局、额度组、上下文洞察、多代理展示和状态条自定义。 |
+| `npm run test:update-process` | 运行普通、junction、physical-target 与 runtime-data 场景的更新流程检查。 |
+| `npm run package` | 通过 `python manage.py package` 构建桌面/CLI 发版 ZIP。 |
+| `npm run release:prep` | 运行 `python tools/prepare-release.py`。维护者通常按 `CONTRIBUTING.md` 的说明显式传入版本号。 |
+| `npm run preview:cli` | 不安装 CLI，直接预览 CLI status line。 |
+| `npm run preview:motion` | 打开 density/motion 浏览器预览。 |
 
-`npm run test:lifecycle` invokes `python`, matching `package.json`. On a machine that only exposes Python as `python3`, the direct equivalent is `python3 -m unittest discover -s tests -v`. Report that environment difference explicitly instead of silently treating a missing `python` executable as a test failure in product code.
+`npm run test:lifecycle` 按 `package.json` 调用 `python`。如果机器只提供 `python3`，直接等价命令是 `python3 -m unittest discover -s tests -v`。请明确报告这个环境差异，不要把缺少 `python` 可执行文件静默当成产品代码测试失败。
 
-Browser regression checks dynamically import Playwright. It may be supplied through `PLAYWRIGHT_MODULE` or installed temporarily with no saved dependency, as CI does. A missing optional browser tool means the check was not run, so report that honestly instead of treating static tests as UI verification.
+浏览器回归检查会动态导入 Playwright。可以通过 `PLAYWRIGHT_MODULE` 提供，也可以像 CI 一样临时安装但不保存依赖。缺少可选浏览器工具意味着对应检查没有运行，必须如实报告，不能把静态测试当作 UI 验证。
 
-## Frontend UI architecture
+## 前端 UI 架构
 
-### Shared presentation pieces
+### 共享展示基础
 
-- `compat/i18n.cjs` is the shared serializable translation and presentation factory. Generated locale content comes from `compat/locales/*.json` through `node tools/sync-locales.mjs`; edit the JSON sources, regenerate, and keep `npm test` green.
-- `compat/theme.cjs` owns shared theme tokens and contrast behavior. `compat/usage-ui.cjs` owns reusable usage-dashboard rendering.
-- `sidecars/panel/format.mjs` contains shared formatting and pure presentation helpers used by the panel.
+- `compat/i18n.cjs` 是共享的可序列化翻译与展示工厂函数。生成的语言包内容来自 `compat/locales/*.json`，通过 `node tools/sync-locales.mjs` 写入。编辑 JSON 源文件后要重新生成，并保持 `npm test` 通过。
+- `compat/theme.cjs` 负责共享主题令牌与对比度行为。`compat/usage-ui.cjs` 负责可复用的用量仪表盘渲染。
+- `sidecars/panel/format.mjs` 存放面板使用的共享格式化与纯展示辅助函数。
 
-### Desktop inline widget
+### 桌面内嵌控件
 
-- `compat/inline-widget.cjs` is a self-contained main-world classic script. It uses Shadow DOM to isolate plugin styling from the host App.
-- `compat/runtime-ui.mjs` discovers the host renderer, establishes the restricted bridge, injects the widget, and handles reconnects.
-- `compat/ipc-host.cjs` is the narrow host-to-local-sidecar bridge. Do not broaden its API surface casually.
-- Host-specific composer discovery and markup safety belong to surface adapters rather than being scattered through the shared widget. The IDE implementation is `ide/surface.cjs`.
-- The inline UI is dense by design: a compact pill strip beside the composer, hover cards for details, keyboard/focus containment for modal surfaces, and narrow-layout degradation instead of horizontal overflow.
+- `compat/inline-widget.cjs` 是在宿主主世界运行的自包含经典脚本，使用 Shadow DOM 把插件样式和宿主 App 隔离。
+- `compat/runtime-ui.mjs` 发现宿主渲染进程，建立受限桥接，注入控件，并处理重连。
+- `compat/ipc-host.cjs` 是宿主到本地 sidecar 的窄桥接。不要随意扩大它的 API 面。
+- 宿主相关的输入框发现和标记注入安全逻辑归 surface 适配器，不要散落在共享控件里。IDE 实现位于 `ide/surface.cjs`。
+- 内嵌 UI 按高密度设计：输入框旁是紧凑胶囊状态条，细节放悬浮卡片，模态界面管理键盘与焦点，窄布局下逐级降级而不是横向溢出。
 
-### Standalone side panel
+### 独立侧边面板
 
-- `sidecars/panel/main.mjs` is the local sidecar and data owner. It collects metrics, exposes loopback APIs, and serves the panel.
-- `sidecars/panel/index.html`, `sidecars/panel/app.js`, and `sidecars/panel/styles.css` are the editable panel source.
-- `sidecars/panel/panel-source.mjs` bundles those editable sources into a classic self-contained script because custom-scheme sidecars cannot rely on module loading. Preserve its explicit dependency boundary.
-- The panel has separate Session, Sessions, Requests, Insights, and By model views. It reuses the same i18n, theme, formatting, and usage-rendering primitives rather than maintaining a second design system.
-- Run `node sidecars/panel/main.mjs` for the live local panel at `http://127.0.0.1:17891`. This preview requires the Antigravity App to be running and is a manual check, not deterministic test evidence.
+- `sidecars/panel/main.mjs` 是本地 sidecar 和数据所有者，负责采集指标、暴露回环 API，并提供面板服务。
+- `sidecars/panel/index.html`、`sidecars/panel/app.js` 与 `sidecars/panel/styles.css` 是可编辑的面板源码。
+- `sidecars/panel/panel-source.mjs` 把这些可编辑源码打包成自包含经典脚本，因为自定义 scheme 的 sidecar 不能依赖 ES module 加载。要保留它显式的依赖边界。
+- 面板分为 Session、Sessions、Requests、Insights 和 By model 视图。它复用同一套国际化、主题、格式化和用量渲染基础，而不是维护第二套设计系统。
+- 运行 `node sidecars/panel/main.mjs` 可以打开 `http://127.0.0.1:17891` 的实时本地面板。这个预览要求 Antigravity App 已启动，它属于手动检查，不是确定性测试证据。
 
-### IDE adapter
+### IDE 适配器
 
-- `ide/extension.cjs` starts and stops the IDE collector process. `ide/main.mjs` owns IDE-side collection.
-- `ide/surface.cjs` is the dedicated DOM adapter. It constructs fixed templates with DOM operations for Trusted Types/CSP safety and never trusts model or host HTML.
-- IDE 2.6-style verified webview frames reuse the shared composer discovery path. Older native composer handling stays isolated in the adapter.
-- `ide/package.py` builds the VSIX. Keep its explicit module list synchronized when adding runtime files.
+- `ide/extension.cjs` 启动和停止 IDE 采集进程。`ide/main.mjs` 负责 IDE 侧采集。
+- `ide/surface.cjs` 是专用 DOM 适配器。它用 DOM 操作构造固定模板来满足 Trusted Types/CSP 安全要求，绝不信任模型或宿主 HTML。
+- IDE 2.6 风格、经过验证的 webview 框架复用共享输入框发现路径。旧版原生输入框处理保留在适配器内部。
+- `ide/package.py` 构建 VSIX。新增运行时代码文件时，要同步维护它显式的模块清单。
 
 ### CLI status line
 
-- `cli/statusline.mjs` is the entry point for the official CLI `statusLine` adapter.
-- `cli/render.mjs` and `cli/metrics.mjs` keep terminal rendering separate from browser UI code. Do not couple DOM code into the CLI path.
+- `cli/statusline.mjs` 是官方 CLI `statusLine` 适配器的入口。
+- `cli/render.mjs` 与 `cli/metrics.mjs` 把终端渲染和浏览器 UI 代码分开。不要把 DOM 代码耦合进 CLI 路径。
 
-## Directory map
+## 目录地图
 
-| Path | Purpose and entry points |
+| 路径 | 用途与入口 |
 | --- | --- |
-| `compat/` | Desktop compatibility, renderer injection, inline widget, IPC bridge, i18n/theme/preferences, update and runtime helpers. Start with `compat/runtime-ui.mjs` and `compat/inline-widget.cjs`. |
-| `sidecars/panel/` | Local metrics sidecar, standalone panel UI, usage/history/insights collection. Start with `sidecars/panel/main.mjs` and `sidecars/panel/app.js`. |
-| `ide/` | Standalone Antigravity IDE adapter, collector, surface adapter, tests, and VSIX packaging. Start with `ide/extension.cjs` and `ide/main.mjs`. |
-| `cli/` | Official CLI status-line adapter. Start with `cli/statusline.mjs`. |
-| `tools/` | Deterministic UI/resource/update checks, locale synchronization, README asset generation, and release helpers. |
-| `tests/` | Python unittest coverage for lifecycle, packaging, platform, update, IDE helper, and release behavior. |
-| `docs/` | Long-form behavior, compatibility, privacy, usage, robustness, and manual verification notes. |
-| `skills/` | Optional bundled agent-facing skills. Treat feature-gated skill behavior as product code, not documentation-only content. |
+| `compat/` | 桌面兼容、渲染进程注入、内嵌控件、IPC 桥接、国际化/主题/偏好、更新与运行时辅助。先看 `compat/runtime-ui.mjs` 和 `compat/inline-widget.cjs`。 |
+| `sidecars/panel/` | 本地指标 sidecar、独立面板 UI、用量/历史/洞察采集。先看 `sidecars/panel/main.mjs` 和 `sidecars/panel/app.js`。 |
+| `ide/` | 独立 Antigravity IDE 适配器、采集器、surface 适配器、测试和 VSIX 打包。先看 `ide/extension.cjs` 和 `ide/main.mjs`。 |
+| `cli/` | 官方 CLI status line 适配器。入口是 `cli/statusline.mjs`。 |
+| `tools/` | 确定性 UI/资源/更新检查、语言包同步、README 素材生成和发版辅助工具。 |
+| `tests/` | Python unittest，覆盖生命周期、打包、平台、更新、IDE 辅助工具和发版行为。 |
+| `docs/` | 长篇行为说明、兼容性、隐私、用法、健壮性和手动验证笔记。 |
+| `skills/` | 可选的内置面向 Agent 的技能。受功能开关控制的技能行为按产品代码对待，不按纯文档对待。 |
 
-## Verification expectations
+## 验证要求
 
-- Run the smallest deterministic suite that covers the changed surface, then report the exact command and exit code.
-- For shared logic or data accounting changes, run `npm test`.
-- For install, update, packaging, or release-file changes, run `npm run test:lifecycle` and, when packaging behavior is affected, `npm run package`.
-- For inline, panel, usage, or IDE UI changes, run the matching UI command from the table. Browser checks use synthetic fixtures and do not prove a logged-in real App manual scenario.
-- For live manual verification, use the running Antigravity App and follow [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md). Clearly label manual evidence separately from deterministic tests.
-- Do not claim completion from linting, type checking, or a subset of tests alone. State what was not run.
+- 运行覆盖改动面的最小确定性套件，然后报告精确命令和退出码。
+- 共享逻辑或数据记账改动，运行 `npm test`。
+- 安装、更新、打包或发版文件改动，运行 `npm run test:lifecycle`。如果打包行为受影响，再运行 `npm run package`。
+- 内嵌控件、侧边面板、用量界面或 IDE UI 改动，运行表格中对应的 UI 命令。浏览器检查使用合成夹具，不能证明已登录真实 App 的手动场景。
+- 实机手动验证使用正在运行的 Antigravity App，并遵循 [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md)。手动证据要和确定性测试证据明确分开。
+- 不能只凭 lint、类型检查或部分测试宣称完成。必须说明哪些验证没有运行。
