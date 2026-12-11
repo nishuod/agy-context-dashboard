@@ -1581,7 +1581,7 @@ module.exports = function installAgPulseInlineWidget() {
       setMarkup(leftRoot,`<style>${theme.shadowCss()}
         :host{display:inline-flex;align-items:center;flex:0 0 auto;height:28px;margin:0 2px 0 0;color-scheme:var(--pulse-scheme);font-family:var(--pulse-font,-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sans-serif);color:var(--pulse-foreground);font-size:11px;position:relative}
         *{box-sizing:border-box}[hidden]{display:none!important}
-        :host([hidden]),:host(.native-no-room),:host(.minimal-hide){flex:0 0 0px!important;width:0!important;max-width:0!important;margin:0!important;overflow:hidden!important;visibility:hidden!important;pointer-events:none!important}
+        :host([hidden]),:host(.native-no-room),:host(.minimal-hide){display:none!important}
         button{font:inherit;cursor:pointer}button:focus-visible{outline:2px solid var(--pulse-accent);outline-offset:1px}
         .chip{position:relative;display:inline-grid;place-items:center;flex:0 0 24px;width:24px;min-width:24px;height:24px;padding:0;border:0;border-radius:999px;background:transparent;color:var(--pulse-chip);transition:background-color 140ms ease,color 140ms ease,transform 120ms ease}
         .chip:hover,.chip[aria-expanded=true]{background:var(--pulse-hover);color:var(--pulse-hover-text)}.chip:active{transform:scale(.94)}
